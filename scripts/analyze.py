@@ -49,6 +49,7 @@ from matplotlib.colors import to_rgba
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import naming
 import report
+import results_store
 
 REF_POLY = 8            # base polyphony level for poly synths; keep equal to stamp.py --config-notes
 WARMUP_RUNS = 0         # leading runs per project to discard (run 0 wasn't slower in your data)
@@ -344,15 +345,28 @@ def main():
     WHISKERS = args.whiskers
     WH_TEXT = ("plus/minus 1 standard deviation of the runs" if WHISKERS == "std"
                else "fastest to slowest run")
-    files = sorted(glob.glob("results/run_*.csv"))
-    if not files:
-        raise SystemExit("No results/run_*.csv found")
-    df = pd.concat([pd.read_csv(f).assign(src=Path(f).name) for f in files], ignore_index=True)
+    store_file = results_store.store_path("results")
+    if not store_file.exists():
+        if glob.glob("results/run_*.csv"):
+            raise SystemExit("results/ still has the old run_*.csv files. Merge them into the single "
+                             "results file first: python3 scripts/results_store.py migrate")
+        raise SystemExit(f"No {store_file} found (run scripts/run_bench.py first)")
+    df = pd.read_csv(store_file, dtype={"fingerprint": str, "batch": str})
+    df["fingerprint"] = df.fingerprint.fillna("")
+    # Rows rendered from a project file that has since changed no longer describe it: leave them out.
+    fps = results_store.project_fingerprints("projects")
+    stale = (df.fingerprint != "") & df.project.map(fps).notna() & (df.fingerprint != df.project.map(fps))
+    if stale.any():
+        print(f"note: ignoring {int(stale.sum())} stale row(s) in {df.project[stale].nunique()} "
+              "project(s) whose project file changed since they were rendered. Refresh them with "
+              "run_bench.py --target N (stale rows are archived automatically).")
+        df = df[~stale]
     if df.length_s.nunique() > 1:
-        per_file = df.groupby("src").length_s.agg(lambda x: sorted(set(x))).to_string()
-        raise SystemExit("results/ mixes runs with different --length values, which would give "
-                         "meaningless medians. Move the older CSVs to results/old/ and rerun.\n"
-                         + per_file)
+        per_file = df.groupby("batch").length_s.agg(lambda x: sorted(set(x))).to_string()
+        raise SystemExit("results.csv mixes runs with different --length values, which would give "
+                         "meaningless medians. Re-run the projects at the length you want: "
+                         "run_bench.py --length L --target N (renders at another length count as "
+                         "stale and are archived).\n" + per_file)
     df = df[(df.returncode == 0) & (df.run >= WARMUP_RUNS)]
     monos = read_list("monos.txt")
     try:
@@ -368,13 +382,13 @@ def main():
     if flag.any():
         o = df[flag].assign(median_cpu_s=med_all[flag], deviation_s=(df.cpu_s - med_all)[flag],
                             dropped=args.drop_outliers)
-        o[["src", "pname", "run", "cpu_s", "median_cpu_s", "deviation_s", "dropped"]] \
+        o[["batch", "pname", "run", "cpu_s", "median_cpu_s", "deviation_s", "dropped"]] \
             .rename(columns={"pname": "project"}).round(3).to_csv("results/outliers.csv", index=False)
         print(f"\nOutlier runs: {int(flag.sum())} run(s) in {o.pname.nunique()} project(s) are far from their "
               f"project's median ({'DROPPED from' if args.drop_outliers else 'still INCLUDED in'} the analysis; "
               f"list: results/outliers.csv)")
         for r in o.sort_values("deviation_s", key=abs, ascending=False).head(12).itertuples():
-            print(f"  {r.pname:44s} {r.src[4:-4]} run {r.run}: {r.cpu_s:.3f}s vs median {r.median_cpu_s:.3f}s "
+            print(f"  {r.pname:44s} {r.batch} run {r.run}: {r.cpu_s:.3f}s vs median {r.median_cpu_s:.3f}s "
                   f"({r.deviation_s:+.2f}s)")
         if not args.drop_outliers:
             print("  Rerun with --drop-outliers to exclude them.")

@@ -16,6 +16,7 @@ FOLDER LAYOUT (run every command from inside synth-bench/)
     effects.txt        older alternative: effect plugin names, one per line (no categories)
     tags.csv           optional: "synth,tag,project" rows; ranks synths per tag
     scripts/           run_bench.py  analyze.py  stamp.py  naming.py (shared name parser)
+                       results_store.py (the single results file; run_bench and analyze share it)
                        plugins.py  build_masters.lua  (optional: build masters from a plugin folder)
     plugins.tsv        optional: catalog made by plugins.py scan (one row per plugin, with folder tags)
     build_list.tsv     optional: the plugins build_masters.lua will build (made by plugins.py list)
@@ -24,7 +25,8 @@ FOLDER LAYOUT (run every command from inside synth-bench/)
     signals/           fx_test.wav  (test audio for effects; made by stamp.py signal)
     masters/           YOU create: one project per synth config (see step 3)
     projects/          stamp.py fills this; run_bench.py reads it
-    results/           run_*.csv, summary.csv, charts/
+    results/           results.csv (every timing, one file, sorted by plugin), archive/ (results
+                       replaced by reruns), summary.csv, charts/
     .venv/             Python virtual environment (step 1)
 
 --------------------------------------------------------------------------
@@ -178,26 +180,71 @@ STEP 6. RUN THE BENCHMARK
   caffeinate -i python3 scripts/run_bench.py --runs 3 --length 30 --render-dir /tmp/bench_out
 
   Options:
-    --runs 3           renders per project (your data: 3 is plenty;
-                       run-to-run spread was about 1%)
+    --runs 3           ADD 3 renders to every selected project (default 6 if you give nothing
+                       else). Your data: 3 is plenty, run-to-run spread was about 1%
+    --target 6         TOP UP: run only what is missing to bring every selected project to 6 good
+                       renders, and skip projects that already have 6 or more. Run it again after
+                       an interruption and it carries on. Use this to keep the whole library at
+                       one run count.
+    --rerun            throw away the selected projects' existing results (archived, see below)
+                       and run them again. Give it --runs N or --target N; with neither, each
+                       project gets as many runs as it had.
+    --dry-run          print the plan (which projects, how many renders, estimated time) and run
+                       nothing. Do this first with --target or --rerun.
     --length 30        must match the stamped length
-    --only Serum       run only projects whose name contains "Serum"
-                       (the baseline is always included)
-    --folder Reverb    run only plugins filed under that folder in plugins.tsv (repeatable;
+    --only Serum       select only projects whose name contains "Serum"
+                       (the baselines still ride along, see below)
+    --folder Reverb    select only plugins filed under that folder in plugins.tsv (repeatable;
     --kind effect      a/b paths work, e.g. Dynamics/Compressors). See AUTOMATING MASTERS below.
+    --no-baseline      with --only/--folder/--kind: leave the baselines out
+    --reaper PATH      the REAPER executable (or set SYNTH_BENCH_REAPER)
   Rough time: about 4 to 6 seconds per render, so
-  projects x runs x 5 s. (21 projects x 3 runs is about 5 minutes.)
+  projects x runs x 5 s. (21 projects x 3 runs is about 5 minutes.) --dry-run gives an
+  estimate from your own past render times.
+
+  Examples:
+    python3 scripts/run_bench.py --target 6 --length 30 --dry-run
+    caffeinate -i python3 scripts/run_bench.py --target 6 --length 30 --render-dir /tmp/bench_out
+    caffeinate -i python3 scripts/run_bench.py --only Serum --rerun --target 6 --length 30 --render-dir /tmp/bench_out
+    (the second one skips every project that is already at 6, so it is also how you finish a
+     batch that was stopped half way)
 
   WARNING: the render folder is emptied before each run and at the end.
   Never point --render-dir at a folder with files you want to keep. An empty
   folder afterwards is normal.
 
-  Results accumulate: each run writes a new results/run_*.csv, and analyze.py
-  pools them all by project name. So:
-    - Adding a new synth later: stamp, then run with --only NewSynth.
-    - Changed a master, the length, or want a fresh start? Move the old
-      results out first or the old runs will be mixed in:
-      mkdir -p results/old && mv results/run_*.csv results/old/
+  THE RESULTS FILE
+    Every render, from every run, goes into ONE file: results/results.csv. It is kept sorted
+    (baselines first, then by plugin, then project, then run number; notes=2 sorts before
+    notes=10), so all of one plugin's results sit together. analyze.py reads it directly.
+    Columns: synth, project, run, timestamp, wall_s, cpu_s, length_s, returncode, batch,
+    fingerprint.
+      run          0, 1, 2 ... per project, unique in the whole file (WARMUP_RUNS in analyze.py
+                   now means "the first N runs of each project")
+      batch        which run_bench.py invocation wrote the row
+      fingerprint  short hash of the project file that was rendered
+      returncode   not 0 means the render failed. Failed rows are kept for the record but never
+                   counted, so --target retries them.
+    A row is STALE if its project file has changed since (re-stamped from a new master, other
+    --tail, ...) or it was made at a different --length. Stale rows don't count toward --target,
+    analyze.py ignores them, and run_bench.py archives them the next time that project runs. So
+    after changing a master: stamp, then run_bench.py --target N and only the changed projects
+    run. (Moving --render-dir does not make anything stale.)
+    Replaced rows (stale ones, and everything --rerun removes) are never deleted: they are
+    appended to results/archive/purged_<batch>.csv with a "reason" column. Copy rows back into
+    results.csv if you ever want them (then python3 scripts/results_store.py sort).
+    Stopped with Ctrl-C? Everything finished so far is saved and sorted; run the same command
+    again to continue.
+    Results added by --only NewSynth runs pool with the rest automatically.
+    Want a fresh start? Move results/results.csv to results/old/.
+
+  UPGRADING FROM THE OLD run_*.csv FILES (once)
+    python3 scripts/results_store.py migrate
+    merges every results/run_*.csv into results/results.csv (numbering runs per project in time
+    order) and moves the old files to results/old/. Add --dry-run to just count. Old rows have no
+    fingerprint, so they always count. If you know they match your current projects, run
+    python3 scripts/results_store.py adopt
+    to pin them to the current project files; from then on a changed project is detected.
 
 --------------------------------------------------------------------------
 STEP 7. ANALYSE
@@ -609,7 +656,8 @@ RENDER TAIL (Reaper's "Tail 1000 ms")
   Use --keep-reaper-tail to leave it alone. If stamp.py prints a WARNING about
   RENDER_RANGE, untick Tail in File > Render in your masters instead.
   Changing this changes loads slightly: don't mix pre- and post-change
-  results (move old CSVs to results/old/).
+  results. Re-stamp and run_bench.py --target N: changed projects are detected and re-run
+  (or use --rerun).
 
 --------------------------------------------------------------------------
 BUFFER SIZE
@@ -620,10 +668,11 @@ BUFFER SIZE
   cost vary a little with block size. Whether Reaper's renderer follows the
   device buffer size isn't something I could confirm; measure it once:
     1. Preferences > Audio > Device > Request block size: 128. Quit Reaper.
-    2. mkdir -p results/old && mv results/run_*.csv results/old/
+    2. mkdir -p results/old && mv results/results.csv results/old/results_main.csv
        caffeinate -i python3 scripts/run_bench.py --only Pigments --runs 3 --length 30 --render-dir /tmp/bench_out
        python3 scripts/analyze.py && cp results/summary.csv results/summary_buf128.csv
-    3. Repeat with 1024 (move the CSVs away first, save as summary_buf1024.csv).
+    3. Repeat with 1024 (move results/results.csv away first, save as summary_buf1024.csv).
+       When done, move results_main.csv back to results/results.csv.
     4. Compare ref_load for one heavy and one light synth. Under about 3%
        difference: ignore buffer size. More: use your normal live size and
        keep it constant, and never pool results from different sizes.
@@ -658,8 +707,9 @@ TROUBLESHOOTING
       Stamp (needs effects.csv or effects.txt + template_fx) and run run_bench.py again; the
       audio baseline is included in every run.
   "results/ mixes runs with different --length values"
-      analyze.py refuses to pool CSVs recorded at different lengths. Move the
-      older ones: mkdir -p results/old && mv results/run_<old>.csv results/old/
+      analyze.py refuses to pool results recorded at different lengths. Re-run at the length
+      you want: run_bench.py --length L --target N (renders made at another length count as
+      stale and are archived the first time each project runs).
   Blank slope column (e.g. unison)
       A slope needs two or more numeric levels, with every other condition identical
       (including notes); add unison=1.

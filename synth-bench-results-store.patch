@@ -1,0 +1,806 @@
+diff --git a/README.txt b/README.txt
+index 2b68701..074ce58 100644
+--- a/README.txt
++++ b/README.txt
+@@ -16,6 +16,7 @@ FOLDER LAYOUT (run every command from inside synth-bench/)
+     effects.txt        older alternative: effect plugin names, one per line (no categories)
+     tags.csv           optional: "synth,tag,project" rows; ranks synths per tag
+     scripts/           run_bench.py  analyze.py  stamp.py  naming.py (shared name parser)
++                       results_store.py (the single results file; run_bench and analyze share it)
+                        plugins.py  build_masters.lua  (optional: build masters from a plugin folder)
+     plugins.tsv        optional: catalog made by plugins.py scan (one row per plugin, with folder tags)
+     build_list.tsv     optional: the plugins build_masters.lua will build (made by plugins.py list)
+@@ -24,7 +25,8 @@ FOLDER LAYOUT (run every command from inside synth-bench/)
+     signals/           fx_test.wav  (test audio for effects; made by stamp.py signal)
+     masters/           YOU create: one project per synth config (see step 3)
+     projects/          stamp.py fills this; run_bench.py reads it
+-    results/           run_*.csv, summary.csv, charts/
++    results/           results.csv (every timing, one file, sorted by plugin), archive/ (results
++                       replaced by reruns), summary.csv, charts/
+     .venv/             Python virtual environment (step 1)
+ 
+ --------------------------------------------------------------------------
+@@ -178,26 +180,71 @@ STEP 6. RUN THE BENCHMARK
+   caffeinate -i python3 scripts/run_bench.py --runs 3 --length 30 --render-dir /tmp/bench_out
+ 
+   Options:
+-    --runs 3           renders per project (your data: 3 is plenty;
+-                       run-to-run spread was about 1%)
++    --runs 3           ADD 3 renders to every selected project (default 6 if you give nothing
++                       else). Your data: 3 is plenty, run-to-run spread was about 1%
++    --target 6         TOP UP: run only what is missing to bring every selected project to 6 good
++                       renders, and skip projects that already have 6 or more. Run it again after
++                       an interruption and it carries on. Use this to keep the whole library at
++                       one run count.
++    --rerun            throw away the selected projects' existing results (archived, see below)
++                       and run them again. Give it --runs N or --target N; with neither, each
++                       project gets as many runs as it had.
++    --dry-run          print the plan (which projects, how many renders, estimated time) and run
++                       nothing. Do this first with --target or --rerun.
+     --length 30        must match the stamped length
+-    --only Serum       run only projects whose name contains "Serum"
+-                       (the baseline is always included)
+-    --folder Reverb    run only plugins filed under that folder in plugins.tsv (repeatable;
++    --only Serum       select only projects whose name contains "Serum"
++                       (the baselines still ride along, see below)
++    --folder Reverb    select only plugins filed under that folder in plugins.tsv (repeatable;
+     --kind effect      a/b paths work, e.g. Dynamics/Compressors). See AUTOMATING MASTERS below.
++    --no-baseline      with --only/--folder/--kind: leave the baselines out
++    --reaper PATH      the REAPER executable (or set SYNTH_BENCH_REAPER)
+   Rough time: about 4 to 6 seconds per render, so
+-  projects x runs x 5 s. (21 projects x 3 runs is about 5 minutes.)
++  projects x runs x 5 s. (21 projects x 3 runs is about 5 minutes.) --dry-run gives an
++  estimate from your own past render times.
++
++  Examples:
++    python3 scripts/run_bench.py --target 6 --length 30 --dry-run
++    caffeinate -i python3 scripts/run_bench.py --target 6 --length 30 --render-dir /tmp/bench_out
++    caffeinate -i python3 scripts/run_bench.py --only Serum --rerun --target 6 --length 30 --render-dir /tmp/bench_out
++    (the second one skips every project that is already at 6, so it is also how you finish a
++     batch that was stopped half way)
+ 
+   WARNING: the render folder is emptied before each run and at the end.
+   Never point --render-dir at a folder with files you want to keep. An empty
+   folder afterwards is normal.
+ 
+-  Results accumulate: each run writes a new results/run_*.csv, and analyze.py
+-  pools them all by project name. So:
+-    - Adding a new synth later: stamp, then run with --only NewSynth.
+-    - Changed a master, the length, or want a fresh start? Move the old
+-      results out first or the old runs will be mixed in:
+-      mkdir -p results/old && mv results/run_*.csv results/old/
++  THE RESULTS FILE
++    Every render, from every run, goes into ONE file: results/results.csv. It is kept sorted
++    (baselines first, then by plugin, then project, then run number; notes=2 sorts before
++    notes=10), so all of one plugin's results sit together. analyze.py reads it directly.
++    Columns: synth, project, run, timestamp, wall_s, cpu_s, length_s, returncode, batch,
++    fingerprint.
++      run          0, 1, 2 ... per project, unique in the whole file (WARMUP_RUNS in analyze.py
++                   now means "the first N runs of each project")
++      batch        which run_bench.py invocation wrote the row
++      fingerprint  short hash of the project file that was rendered
++      returncode   not 0 means the render failed. Failed rows are kept for the record but never
++                   counted, so --target retries them.
++    A row is STALE if its project file has changed since (re-stamped from a new master, other
++    --tail, ...) or it was made at a different --length. Stale rows don't count toward --target,
++    analyze.py ignores them, and run_bench.py archives them the next time that project runs. So
++    after changing a master: stamp, then run_bench.py --target N and only the changed projects
++    run. (Moving --render-dir does not make anything stale.)
++    Replaced rows (stale ones, and everything --rerun removes) are never deleted: they are
++    appended to results/archive/purged_<batch>.csv with a "reason" column. Copy rows back into
++    results.csv if you ever want them (then python3 scripts/results_store.py sort).
++    Stopped with Ctrl-C? Everything finished so far is saved and sorted; run the same command
++    again to continue.
++    Results added by --only NewSynth runs pool with the rest automatically.
++    Want a fresh start? Move results/results.csv to results/old/.
++
++  UPGRADING FROM THE OLD run_*.csv FILES (once)
++    python3 scripts/results_store.py migrate
++    merges every results/run_*.csv into results/results.csv (numbering runs per project in time
++    order) and moves the old files to results/old/. Add --dry-run to just count. Old rows have no
++    fingerprint, so they always count. If you know they match your current projects, run
++    python3 scripts/results_store.py adopt
++    to pin them to the current project files; from then on a changed project is detected.
+ 
+ --------------------------------------------------------------------------
+ STEP 7. ANALYSE
+@@ -609,7 +656,8 @@ RENDER TAIL (Reaper's "Tail 1000 ms")
+   Use --keep-reaper-tail to leave it alone. If stamp.py prints a WARNING about
+   RENDER_RANGE, untick Tail in File > Render in your masters instead.
+   Changing this changes loads slightly: don't mix pre- and post-change
+-  results (move old CSVs to results/old/).
++  results. Re-stamp and run_bench.py --target N: changed projects are detected and re-run
++  (or use --rerun).
+ 
+ --------------------------------------------------------------------------
+ BUFFER SIZE
+@@ -620,10 +668,11 @@ BUFFER SIZE
+   cost vary a little with block size. Whether Reaper's renderer follows the
+   device buffer size isn't something I could confirm; measure it once:
+     1. Preferences > Audio > Device > Request block size: 128. Quit Reaper.
+-    2. mkdir -p results/old && mv results/run_*.csv results/old/
++    2. mkdir -p results/old && mv results/results.csv results/old/results_main.csv
+        caffeinate -i python3 scripts/run_bench.py --only Pigments --runs 3 --length 30 --render-dir /tmp/bench_out
+        python3 scripts/analyze.py && cp results/summary.csv results/summary_buf128.csv
+-    3. Repeat with 1024 (move the CSVs away first, save as summary_buf1024.csv).
++    3. Repeat with 1024 (move results/results.csv away first, save as summary_buf1024.csv).
++       When done, move results_main.csv back to results/results.csv.
+     4. Compare ref_load for one heavy and one light synth. Under about 3%
+        difference: ignore buffer size. More: use your normal live size and
+        keep it constant, and never pool results from different sizes.
+@@ -658,8 +707,9 @@ TROUBLESHOOTING
+       Stamp (needs effects.csv or effects.txt + template_fx) and run run_bench.py again; the
+       audio baseline is included in every run.
+   "results/ mixes runs with different --length values"
+-      analyze.py refuses to pool CSVs recorded at different lengths. Move the
+-      older ones: mkdir -p results/old && mv results/run_<old>.csv results/old/
++      analyze.py refuses to pool results recorded at different lengths. Re-run at the length
++      you want: run_bench.py --length L --target N (renders made at another length count as
++      stale and are archived the first time each project runs).
+   Blank slope column (e.g. unison)
+       A slope needs two or more numeric levels, with every other condition identical
+       (including notes); add unison=1.
+diff --git a/scripts/analyze.py b/scripts/analyze.py
+index f59eaf2..9b2a526 100644
+--- a/scripts/analyze.py
++++ b/scripts/analyze.py
+@@ -49,6 +49,7 @@ from matplotlib.colors import to_rgba
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import naming
+ import report
++import results_store
+ 
+ REF_POLY = 8            # base polyphony level for poly synths; keep equal to stamp.py --config-notes
+ WARMUP_RUNS = 0         # leading runs per project to discard (run 0 wasn't slower in your data)
+@@ -344,15 +345,28 @@ def main():
+     WHISKERS = args.whiskers
+     WH_TEXT = ("plus/minus 1 standard deviation of the runs" if WHISKERS == "std"
+                else "fastest to slowest run")
+-    files = sorted(glob.glob("results/run_*.csv"))
+-    if not files:
+-        raise SystemExit("No results/run_*.csv found")
+-    df = pd.concat([pd.read_csv(f).assign(src=Path(f).name) for f in files], ignore_index=True)
++    store_file = results_store.store_path("results")
++    if not store_file.exists():
++        if glob.glob("results/run_*.csv"):
++            raise SystemExit("results/ still has the old run_*.csv files. Merge them into the single "
++                             "results file first: python3 scripts/results_store.py migrate")
++        raise SystemExit(f"No {store_file} found (run scripts/run_bench.py first)")
++    df = pd.read_csv(store_file, dtype={"fingerprint": str, "batch": str})
++    df["fingerprint"] = df.fingerprint.fillna("")
++    # Rows rendered from a project file that has since changed no longer describe it: leave them out.
++    fps = results_store.project_fingerprints("projects")
++    stale = (df.fingerprint != "") & df.project.map(fps).notna() & (df.fingerprint != df.project.map(fps))
++    if stale.any():
++        print(f"note: ignoring {int(stale.sum())} stale row(s) in {df.project[stale].nunique()} "
++              "project(s) whose project file changed since they were rendered. Refresh them with "
++              "run_bench.py --target N (stale rows are archived automatically).")
++        df = df[~stale]
+     if df.length_s.nunique() > 1:
+-        per_file = df.groupby("src").length_s.agg(lambda x: sorted(set(x))).to_string()
+-        raise SystemExit("results/ mixes runs with different --length values, which would give "
+-                         "meaningless medians. Move the older CSVs to results/old/ and rerun.\n"
+-                         + per_file)
++        per_file = df.groupby("batch").length_s.agg(lambda x: sorted(set(x))).to_string()
++        raise SystemExit("results.csv mixes runs with different --length values, which would give "
++                         "meaningless medians. Re-run the projects at the length you want: "
++                         "run_bench.py --length L --target N (renders at another length count as "
++                         "stale and are archived).\n" + per_file)
+     df = df[(df.returncode == 0) & (df.run >= WARMUP_RUNS)]
+     monos = read_list("monos.txt")
+     try:
+@@ -368,13 +382,13 @@ def main():
+     if flag.any():
+         o = df[flag].assign(median_cpu_s=med_all[flag], deviation_s=(df.cpu_s - med_all)[flag],
+                             dropped=args.drop_outliers)
+-        o[["src", "pname", "run", "cpu_s", "median_cpu_s", "deviation_s", "dropped"]] \
++        o[["batch", "pname", "run", "cpu_s", "median_cpu_s", "deviation_s", "dropped"]] \
+             .rename(columns={"pname": "project"}).round(3).to_csv("results/outliers.csv", index=False)
+         print(f"\nOutlier runs: {int(flag.sum())} run(s) in {o.pname.nunique()} project(s) are far from their "
+               f"project's median ({'DROPPED from' if args.drop_outliers else 'still INCLUDED in'} the analysis; "
+               f"list: results/outliers.csv)")
+         for r in o.sort_values("deviation_s", key=abs, ascending=False).head(12).itertuples():
+-            print(f"  {r.pname:44s} {r.src[4:-4]} run {r.run}: {r.cpu_s:.3f}s vs median {r.median_cpu_s:.3f}s "
++            print(f"  {r.pname:44s} {r.batch} run {r.run}: {r.cpu_s:.3f}s vs median {r.median_cpu_s:.3f}s "
+                   f"({r.deviation_s:+.2f}s)")
+         if not args.drop_outliers:
+             print("  Rerun with --drop-outliers to exclude them.")
+diff --git a/scripts/results_store.py b/scripts/results_store.py
+new file mode 100644
+index 0000000..1a78363
+--- /dev/null
++++ b/scripts/results_store.py
+@@ -0,0 +1,287 @@
++#!/usr/bin/env python3
++"""The one results file: results/results.csv. Shared by run_bench.py and analyze.py.
++
++Every render is one row. Rows are kept sorted: _baseline projects first, then by synth, then by
++project (numbers in names sort numerically: notes=2 before notes=10), then by run. So all of
++one plugin's results sit together.
++
++Columns:
++  synth, project   what was rendered (project = the .rpp file name without extension)
++  run              0, 1, 2 ... per project, unique across the whole file
++  timestamp        when the render finished
++  wall_s, cpu_s    timings
++  length_s         audio length of the render
++  returncode       Reaper's exit code (0 = ok; failed renders are kept but never counted)
++  batch            the run_bench.py invocation that wrote the row (YYYYMMDD_HHMMSS)
++  fingerprint      short hash of the project file that was rendered. If the project file has
++                   changed since (new master, new --tail, ...), the row is STALE: it no longer
++                   counts toward quotas, analyze.py ignores it, and run_bench.py archives it.
++                   Blank = row predates fingerprints (migrated); treated as still valid.
++
++Purged rows are never lost: they are appended to results/archive/purged_<batch>.csv.
++
++Commands (from synth-bench/):
++  python3 scripts/results_store.py migrate     merge the old results/run_*.csv into results.csv
++  python3 scripts/results_store.py sort        re-sort results.csv (run_bench.py already does this)
++  python3 scripts/results_store.py adopt       stamp blank fingerprints with the current project
++                                               files' (say "my old results match these projects")
++Standard library only.
++"""
++import argparse, csv, glob, hashlib, os, re, shutil, sys
++from collections import defaultdict
++from datetime import datetime
++from pathlib import Path
++
++STORE_NAME = "results.csv"
++FIELDS = ["synth", "project", "run", "timestamp", "wall_s", "cpu_s", "length_s",
++          "returncode", "batch", "fingerprint"]
++CORE = ["synth", "project", "run", "timestamp", "wall_s", "cpu_s", "length_s", "returncode"]
++ARCHIVE_FIELDS = FIELDS + ["reason"]
++
++
++def store_path(out="results"):
++    return Path(out) / STORE_NAME
++
++
++# ---------------------------------------------------------------- fingerprints
++
++def fingerprint(path):
++    """Short hash of a project file. The RENDER_FILE line is ignored, because moving the scratch
++    folder doesn't change what is being timed."""
++    text = Path(path).read_bytes().decode("utf-8", "replace")
++    keep = [l for l in text.splitlines() if not l.strip().startswith("RENDER_FILE")]
++    return hashlib.sha1("\n".join(keep).encode()).hexdigest()[:10]
++
++
++def project_fingerprints(projects_dir="projects"):
++    d = Path(projects_dir)
++    if not d.is_dir():
++        return {}
++    return {p.stem: fingerprint(p) for p in d.iterdir() if p.suffix.lower() == ".rpp"}
++
++
++# ---------------------------------------------------------------- ordering
++
++def _nat(s):
++    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
++
++
++def sort_key(r):
++    return (0 if r["synth"].startswith("_baseline") else 1,
++            _nat(r["synth"]), _nat(r["project"]), r["run"], r["timestamp"])
++
++
++# ---------------------------------------------------------------- reading / writing
++
++def _coerce(row):
++    out = {k: (row.get(k) or "") for k in FIELDS}
++    out["run"] = int(out["run"])
++    out["returncode"] = int(out["returncode"])
++    for k in ("wall_s", "cpu_s", "length_s"):
++        out[k] = float(out[k])
++    if not out["project"] or not out["synth"]:
++        raise ValueError("empty project")
++    return out
++
++
++def read_rows(path, quiet=False):
++    """All rows as dicts (numbers converted). A damaged row (e.g. cut off by a crash) is skipped
++    with a warning. Returns [] if the file doesn't exist."""
++    path = Path(path)
++    if not path.exists():
++        return []
++    rows, bad = [], 0
++    with open(path, newline="") as fh:
++        rd = csv.DictReader(fh)
++        missing = [c for c in CORE if c not in (rd.fieldnames or [])]
++        if missing:
++            raise SystemExit(f"{path}: missing column(s) {', '.join(missing)}")
++        for raw in rd:
++            try:
++                rows.append(_coerce(raw))
++            except (ValueError, TypeError):
++                bad += 1
++    if bad and not quiet:
++        print(f"WARNING: skipped {bad} damaged row(s) in {path}", file=sys.stderr)
++    return rows
++
++
++def write_rows(path, rows, fields=FIELDS, sort=True):
++    """Atomically replace the file (write a temp file, then rename), sorted."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    if sort:
++        rows = sorted(rows, key=sort_key)
++    tmp = path.with_name(path.name + ".tmp")
++    with open(tmp, "w", newline="") as fh:
++        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
++        w.writeheader()
++        w.writerows(rows)
++    os.replace(tmp, path)
++
++
++def append_row(path, row):
++    """Add one row at the end (no re-sorting; run_bench.py sorts when it finishes)."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    new = not path.exists() or path.stat().st_size == 0
++    glue = False
++    if not new:
++        with open(path, "rb") as fh:
++            fh.seek(-1, os.SEEK_END)
++            glue = fh.read(1) != b"\n"        # a crash left a half-written last line
++    with open(path, "a", newline="") as fh:
++        if glue:
++            fh.write("\n")
++        w = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore", lineterminator="\n")
++        if new:
++            w.writeheader()
++        w.writerow(row)
++        fh.flush()
++
++
++# ---------------------------------------------------------------- validity and counting
++
++def classify(r, fps, length=None):
++    """None if the row is good. Otherwise 'failed', 'length' (rendered at another length) or
++    'changed' (the project file is no longer the one that was rendered)."""
++    if r["returncode"] != 0:
++        return "failed"
++    if length is not None and abs(r["length_s"] - length) > 1e-9:
++        return "length"
++    fp = r["fingerprint"]
++    if fp and r["project"] in fps and fp != fps[r["project"]]:
++        return "changed"
++    return None
++
++
++def count_valid(rows, fps, length=None):
++    n = defaultdict(int)
++    for r in rows:
++        if classify(r, fps, length) is None:
++            n[r["project"]] += 1
++    return n
++
++
++def next_index(rows):
++    """{project: next free run number}."""
++    nxt = defaultdict(int)
++    for r in rows:
++        nxt[r["project"]] = max(nxt[r["project"]], r["run"] + 1)
++    return nxt
++
++
++def archive_rows(out, removed, batch):
++    """removed = [(row, reason)]. Appended to results/archive/purged_<batch>.csv."""
++    if not removed:
++        return None
++    path = Path(out) / "archive" / f"purged_{batch}.csv"
++    path.parent.mkdir(parents=True, exist_ok=True)
++    new = not path.exists()
++    with open(path, "a", newline="") as fh:
++        w = csv.DictWriter(fh, fieldnames=ARCHIVE_FIELDS, extrasaction="ignore", lineterminator="\n")
++        if new:
++            w.writeheader()
++        for r, reason in removed:
++            w.writerow({**r, "reason": reason})
++    return path
++
++
++def purge_project(out, project, how, fps, length, batch):
++    """Remove one project's old rows from the store, archiving them first.
++    how = 'rerun' (all of its rows) or 'stale' (only rows of another length or an old project file).
++    Returns the number of rows removed."""
++    path = store_path(out)
++    rows = read_rows(path, quiet=True)
++    keep, gone = [], []
++    for r in rows:
++        if r["project"] != project:
++            keep.append(r)
++        elif how == "rerun":
++            gone.append((r, "rerun"))
++        else:
++            why = classify(r, fps, length)
++            (gone.append((r, f"stale-{why}")) if why in ("length", "changed") else keep.append(r))
++    if gone:
++        archive_rows(out, gone, batch)
++        write_rows(path, keep)
++    return len(gone)
++
++
++# ---------------------------------------------------------------- commands
++
++def cmd_migrate(a):
++    out = Path(a.results)
++    files = sorted(glob.glob(str(out / "run_*.csv")))
++    target = store_path(out)
++    if target.exists() and read_rows(target):
++        raise SystemExit(f"{target} already has data. Nothing to migrate (delete it first to redo).")
++    if not files:
++        raise SystemExit(f"No {out}/run_*.csv files to migrate.")
++    rows = []
++    for f in files:
++        batch = Path(f).stem[4:]                     # run_20261128_183614 -> 20261128_183614
++        with open(f, newline="") as fh:
++            for raw in csv.DictReader(fh):
++                raw["batch"], raw["fingerprint"], raw["run"] = batch, "", raw.get("run") or 0
++                try:
++                    rows.append(_coerce(raw))
++                except (ValueError, TypeError):
++                    print(f"  skipped a damaged row in {f}")
++    # Old files each restarted "run" at 0. Number runs per project in time order instead.
++    rows.sort(key=lambda r: (r["timestamp"], r["batch"]))
++    seen = defaultdict(int)
++    for r in rows:
++        r["run"] = seen[r["project"]]
++        seen[r["project"]] += 1
++    print(f"{len(rows)} rows from {len(files)} files, {len(seen)} projects")
++    if a.dry_run:
++        print("(dry run: nothing written)")
++        return
++    write_rows(target, rows)
++    old = out / "old"
++    old.mkdir(exist_ok=True)
++    for f in files:
++        shutil.move(f, old / Path(f).name)
++    print(f"Wrote {target}. The old files are in {old}/ (safe to delete once you're happy).")
++    print("Rows have no fingerprint yet (they always count). To pin them to the current project "
++          "files, run: python3 scripts/results_store.py adopt")
++
++
++def cmd_sort(a):
++    path = store_path(a.results)
++    rows = read_rows(path)
++    write_rows(path, rows)
++    print(f"Sorted {len(rows)} rows in {path}")
++
++
++def cmd_adopt(a):
++    path = store_path(a.results)
++    rows = read_rows(path)
++    fps = project_fingerprints(a.projects)
++    n = 0
++    for r in rows:
++        if not r["fingerprint"] and r["project"] in fps:
++            r["fingerprint"] = fps[r["project"]]
++            n += 1
++    write_rows(path, rows)
++    print(f"Stamped {n} row(s) with their project's current fingerprint "
++          f"({sum(1 for r in rows if not r['fingerprint'])} left blank: no project file).")
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    ap.add_argument("--results", default="results")
++    ap.add_argument("--projects", default="projects")
++    sub = ap.add_subparsers(dest="cmd", required=True)
++    m = sub.add_parser("migrate", help="merge old results/run_*.csv into results.csv")
++    m.add_argument("--dry-run", action="store_true")
++    m.set_defaults(fn=cmd_migrate)
++    sub.add_parser("sort", help="re-sort results.csv").set_defaults(fn=cmd_sort)
++    sub.add_parser("adopt", help="fill blank fingerprints from current projects").set_defaults(fn=cmd_adopt)
++    a = ap.parse_args()
++    a.fn(a)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/run_bench.py b/scripts/run_bench.py
+index 8cc3cdb..4845667 100644
+--- a/scripts/run_bench.py
++++ b/scripts/run_bench.py
+@@ -7,21 +7,38 @@ Older names (Serum__poly__8, Serum__unison__8, Serum__stack__a-x+b-y) still run
+ with new ones; analyze.py works out the conditions from the name.
+ Baseline (required): _baseline__empty.rpp  (empty project, same length)
+ 
++Every render is appended to ONE file, results/results.csv, kept sorted by plugin (see
++results_store.py). What to run is decided by comparing that file with what you ask for:
++
++  --runs N     add N renders to every selected project (default 6 if you give nothing else)
++  --target N   top every selected project up to N good renders; projects already there are skipped
++  --rerun      first throw away the selected projects' existing results (archived, not deleted),
++               then run them again. With neither --runs nor --target, each project gets as many
++               runs as it had before.
++  --dry-run    print the plan and the time estimate, render nothing
++
++Results of a project whose .rpp has changed since (or that were made at another --length) are
++STALE: they are archived automatically the first time that project runs again.
++
+ Usage (from synth-bench/):
+-  caffeinate -i python3 scripts/run_bench.py --runs 6 --length 60 --render-dir /tmp/bench_out
++  caffeinate -i python3 scripts/run_bench.py --target 6 --length 60 --render-dir /tmp/bench_out
++  python3 scripts/run_bench.py --target 6 --length 60 --dry-run
+ 
+ Run only part of the library (needs plugins.tsv from scripts/plugins.py scan):
+   ... run_bench.py --length 30 --render-dir /tmp/bench_out --folder Reverb
+   ... run_bench.py --length 30 --render-dir /tmp/bench_out --folder Compressors --folder Limiters
+   ... run_bench.py --length 30 --render-dir /tmp/bench_out --folder Dynamics/Compressors --kind effect
+ """
+-import argparse, csv, random, resource, subprocess, time
++import argparse, os, random, resource, statistics, subprocess, time
+ from datetime import datetime
+ from pathlib import Path
+ 
+ import plugins
++import results_store as store
+ 
+-REAPER = "/Applications/REAPER.app/Contents/MacOS/REAPER"
++REAPER = os.environ.get("SYNTH_BENCH_REAPER", "/Applications/REAPER.app/Contents/MacOS/REAPER")
++DEFAULT_RUNS = 6
++DEFAULT_SECONDS = 10.0      # time guess per render when there is no history at all
+ 
+ 
+ def cpu_children():
+@@ -36,68 +53,215 @@ def clean(render_dir):
+                 f.unlink()
+ 
+ 
++def is_baseline(p):
++    return p.name.startswith("_baseline")
++
++
++def select_projects(a):
++    """(selected, companions). Selected = what the filters name. Companions = the baselines that
++    ride along when filters are used (they are measured, never purged by --rerun)."""
++    every = sorted(p for p in Path(a.projects).glob("*") if p.suffix.lower() == ".rpp")
++    sel = every
++    filtered = bool(a.only or a.folder or a.kind)
++    if a.only:
++        sel = [p for p in sel if a.only in p.name]
++    if a.folder or a.kind:
++        picked = {r["master"] for r in plugins.select(plugins.read_catalog(), a.folder, a.kind)}
++        sel = [p for p in sel if p.stem.split("__")[0] in picked]
++        n = len({p.stem.split("__")[0] for p in sel if not is_baseline(p)})
++        print(f"folder filter: {len(picked)} plugins in the catalog, {n} with stamped projects")
++        if n == 0:
++            raise SystemExit("Nothing to run: none of those plugins has a stamped project "
++                             "(build masters, then stamp.py stamp)")
++    if not every:
++        raise SystemExit("No .rpp files found")
++    if not sel:
++        raise SystemExit("No projects match the filters")
++    companions = []
++    if filtered and not a.no_baseline:
++        companions = [p for p in every if is_baseline(p) and p not in sel]
++    return sel, companions
++
++
++def make_plan(selected, companions, rows, fps, length, runs, target, rerun):
++    """Decide the work. Pure: reads nothing, writes nothing.
++    Returns dict: need {project: renders to add}, have {project: good renders now (after any
++    purge)}, purge {project: 'rerun'|'stale'}, nxt {project: next run number},
++    skipped (projects already at target)."""
++    sel = {p.stem for p in selected}
++    names = sel | {p.stem for p in companions}
++    before = store.count_valid(rows, fps, length)
++    # 1. what gets thrown away: everything for --rerun projects, stale rows for the others
++    purge, kept = {}, []
++    for r in rows:
++        proj = r["project"]
++        if rerun and proj in sel:
++            purge[proj] = "rerun"
++        elif proj in names and store.classify(r, fps, length) in ("length", "changed"):
++            purge.setdefault(proj, "stale")
++        else:
++            kept.append(r)
++    have = store.count_valid(kept, fps, length)
++    nxt = store.next_index(kept)
++    # 2. what gets added
++    need = {}
++    for p in sorted(names):
++        if target is not None:
++            n = max(0, target - have[p])
++        elif runs is not None:
++            n = runs
++        elif p in sel:                                # --rerun with no count: same as before
++            n = before[p] or DEFAULT_RUNS
++        else:
++            n = 0
++        if n:
++            need[p] = n
++    skipped = sorted(p for p in names if p not in need)
++    return dict(need=need, have=have, purge=purge, nxt=nxt, skipped=skipped, before=before)
++
++
++def estimate_seconds(rows, need, length):
++    """Median past wall time per project (same length), falling back to the overall median."""
++    by = {}
++    for r in rows:
++        if r["returncode"] == 0 and abs(r["length_s"] - length) < 1e-9:
++            by.setdefault(r["project"], []).append(r["wall_s"])
++    overall = statistics.median([w for ws in by.values() for w in ws]) if by else DEFAULT_SECONDS
++    return sum(n * (statistics.median(by[p]) if p in by else overall) for p, n in need.items())
++
++
++def fmt_time(s):
++    s = int(round(s))
++    return f"{s // 3600}h {s % 3600 // 60}m" if s >= 3600 else f"{s // 60}m {s % 60:02d}s"
++
++
++def show_plan(plan, rows, length, mode_text, limit=60):
++    need, have, purge = plan["need"], plan["have"], plan["purge"]
++    total = sum(need.values())
++    print(f"\n{mode_text}")
++    print(f"  {len(need)} project(s) need runs ({total} renders), "
++          f"{len(plan['skipped'])} already done and skipped")
++    if purge:
++        n_re = sum(1 for v in purge.values() if v == "rerun")
++        print(f"  will archive old results of {n_re} project(s) (rerun) and "
++              f"{len(purge) - n_re} (stale: changed project file or other length)")
++    legacy = sum(1 for r in rows if not r["fingerprint"])
++    if legacy:
++        print(f"  note: {legacy} stored row(s) have no fingerprint, so they can't be checked for "
++              "staleness (results_store.py adopt pins them)")
++    if need:
++        print(f"  estimated time: about {fmt_time(estimate_seconds(rows, need, length))}")
++        print(f"\n  {'project':50s} {'have':>5s} {'add':>4s}")
++        for p in sorted(need, key=lambda x: store.sort_key({'synth': x.split('__')[0], 'project': x,
++                                                           'run': 0, 'timestamp': ''}))[:limit]:
++            tag = f"  ({purge[p]})" if p in purge else ""
++            print(f"  {p:50s} {have[p]:5d} {need[p]:4d}{tag}")
++        if len(need) > limit:
++            print(f"  ... and {len(need) - limit} more")
++    print()
++
++
++def render(reaper, project, timeout):
++    c0, t0 = cpu_children(), time.perf_counter()
++    try:
++        rc = subprocess.run([reaper, "-nosplash", "-renderproject", str(project)],
++                            timeout=timeout, capture_output=True).returncode
++    except subprocess.TimeoutExpired:
++        rc = -999
++    return rc, time.perf_counter() - t0, cpu_children() - c0
++
++
+ def main():
+-    ap = argparse.ArgumentParser()
++    ap = argparse.ArgumentParser(description="Time offline Reaper renders (see the file's docstring).")
+     ap.add_argument("--projects", default="projects")
+     ap.add_argument("--out", default="results")
+-    ap.add_argument("--runs", type=int, default=6, help="run 0 is warm-up, dropped later")
++    g = ap.add_mutually_exclusive_group()
++    g.add_argument("--runs", type=int, help=f"add this many renders per project (default {DEFAULT_RUNS})")
++    g.add_argument("--target", type=int,
++                   help="top each project up to this many good renders; skip those already there")
++    ap.add_argument("--rerun", action="store_true",
++                    help="archive the selected projects' existing results, then run them again")
++    ap.add_argument("--dry-run", action="store_true", help="print the plan and estimate, run nothing")
++    ap.add_argument("--no-baseline", action="store_true",
++                    help="with --only/--folder/--kind: don't run the baselines along with the selection")
+     ap.add_argument("--length", type=float, required=True, help="audio length in seconds")
+     ap.add_argument("--render-dir", help="scratch folder your projects render into (wiped between runs)")
+     ap.add_argument("--timeout", type=int, default=1800)
++    ap.add_argument("--reaper", default=REAPER, help="path to the REAPER executable")
+     ap.add_argument("--only", help="substring filter on project name")
+     ap.add_argument("--folder", action="append",
+                     help="only plugins filed under this folder in plugins.tsv (name or a/b path; "
+                          "repeat for several). Combines with --only.")
+     ap.add_argument("--kind", choices=["instrument", "effect"], help="with --folder: restrict to one kind")
+     a = ap.parse_args()
++    for v, nm in ((a.runs, "--runs"), (a.target, "--target")):
++        if v is not None and v < 1:
++            ap.error(f"{nm} must be at least 1")
+ 
+-    projects = sorted(p for p in Path(a.projects).glob("*") if p.suffix.lower() == ".rpp")
+-    if a.only:
+-        projects = [p for p in projects if a.only in p.name or p.name.startswith("_baseline")]
+-    if a.folder or a.kind:
+-        picked = {r["master"] for r in plugins.select(plugins.read_catalog(), a.folder, a.kind)}
+-        projects = [p for p in projects
+-                    if p.name.startswith("_baseline") or p.stem.split("__")[0] in picked]
+-        n = len({p.stem.split("__")[0] for p in projects if not p.name.startswith("_baseline")})
+-        print(f"folder filter: {len(picked)} plugins in the catalog, {n} with stamped projects")
+-        if n == 0:
+-            raise SystemExit("Nothing to run: none of those plugins has a stamped project "
+-                             "(build masters, then stamp.py stamp)")
+-    if not projects:
+-        raise SystemExit("No .rpp files found")
++    selected, companions = select_projects(a)
++    spath = store.store_path(a.out)
++    rows = store.read_rows(spath)
++    fps = store.project_fingerprints(a.projects)
++    runs = a.runs if (a.runs is not None or a.target is not None or a.rerun) else DEFAULT_RUNS
++    plan = make_plan(selected, companions, rows, fps, a.length, runs, a.target, a.rerun)
+ 
+-    Path(a.out).mkdir(exist_ok=True)
+-    out = Path(a.out) / f"run_{datetime.now():%Y%m%d_%H%M%S}.csv"
+-    fields = ["timestamp", "project", "synth", "run",
+-              "wall_s", "cpu_s", "length_s", "returncode"]
++    if a.target is not None:
++        mode = f"Top up to {a.target} good run(s) per project at length {a.length:g}s"
++    elif runs is not None:
++        mode = f"Add {runs} run(s) to each project at length {a.length:g}s"
++    else:
++        mode = f"Rerun: each project gets its previous run count again, length {a.length:g}s"
++    if a.rerun:
++        mode += "; --rerun replaces existing results"
++    show_plan(plan, rows, a.length, mode)
++    if a.dry_run:
++        print("(dry run: nothing was run or changed)")
++        return
++    if not plan["need"]:
++        print("Nothing to do.")
++        return
+ 
+-    with open(out, "w", newline="") as fh:
+-        w = csv.DictWriter(fh, fieldnames=fields)
+-        w.writeheader()
+-        # Interleave: each pass runs every project once in shuffled order,
++    need, nxt, purge = dict(plan["need"]), dict(plan["nxt"]), dict(plan["purge"])
++    batch = f"{datetime.now():%Y%m%d_%H%M%S}"
++    paths = {p.stem: p for p in selected + companions}
++    done = failed = 0
++    interrupted = False
++    try:
++        # Interleave: pass k runs every project that still needs more than k renders, shuffled,
+         # so thermal drift / background noise is spread evenly across synths.
+-        for run in range(a.runs):
+-            order = projects[:]
++        for k in range(max(need.values())):
++            order = [p for p in need if need[p] > k]
+             random.shuffle(order)
+-            for p in order:
+-                synth = p.stem.split("__")[0]
++            for name in order:
++                if name in purge:       # swap old results out just before the first new one arrives
++                    store.purge_project(a.out, name, purge.pop(name), fps, a.length, batch)
+                 clean(a.render_dir)
+-                c0, t0 = cpu_children(), time.perf_counter()
+-                try:
+-                    rc = subprocess.run([REAPER, "-nosplash", "-renderproject", str(p)],
+-                                        timeout=a.timeout, capture_output=True).returncode
+-                except subprocess.TimeoutExpired:
+-                    rc = -999
+-                wall = time.perf_counter() - t0
+-                cpu = cpu_children() - c0
+-                w.writerow(dict(timestamp=datetime.now().isoformat(timespec="seconds"),
+-                                project=p.stem, synth=synth,
+-                                run=run, wall_s=round(wall, 3), cpu_s=round(cpu, 3),
+-                                length_s=a.length, returncode=rc))
+-                fh.flush()
+-                print(f"run {run} {p.stem:40s} wall {wall:7.2f}s cpu {cpu:7.2f}s rc={rc}")
+-    clean(a.render_dir)
+-    print("Wrote", out)
++                rc, wall, cpu = render(a.reaper, paths[name], a.timeout)
++                run = nxt.get(name, 0)
++                nxt[name] = run + 1
++                store.append_row(spath, dict(
++                    synth=name.split("__")[0], project=name, run=run,
++                    timestamp=datetime.now().isoformat(timespec="seconds"),
++                    wall_s=round(wall, 3), cpu_s=round(cpu, 3), length_s=a.length,
++                    returncode=rc, batch=batch, fingerprint=fps.get(name, "")))
++                done += 1
++                failed += rc != 0
++                print(f"[{done}/{sum(need.values())}] {name:44s} run {run} "
++                      f"wall {wall:7.2f}s cpu {cpu:7.2f}s rc={rc}")
++    except KeyboardInterrupt:
++        print(f"\nInterrupted after {done} render(s); they are saved. Run the same command again to "
++              "pick up where this left off (with --target, finished projects are skipped).")
++        interrupted = True
++    finally:
++        clean(a.render_dir)
++        if spath.exists():
++            store.write_rows(spath, store.read_rows(spath))     # sort: one plugin's rows together
++    if failed:
++        print(f"\nWARNING: {failed} render(s) failed (kept in the file, not counted). "
++              "Run again with the same --target to retry them.")
++    print("Wrote", spath)
++    if interrupted:
++        raise SystemExit(130)
+ 
+ 
+ if __name__ == "__main__":
