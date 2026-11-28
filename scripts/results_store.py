@@ -74,7 +74,7 @@ def sort_key(r):
 # ---------------------------------------------------------------- reading / writing
 
 def _coerce(row):
-    out = {k: (row.get(k) or "") for k in FIELDS}
+    out = {k: ("" if row.get(k) is None else row.get(k)) for k in FIELDS}
     out["run"] = int(out["run"])
     out["returncode"] = int(out["returncode"])
     for k in ("wall_s", "cpu_s", "length_s"):

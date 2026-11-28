@@ -108,8 +108,16 @@ STEP 3. MAKE THE MASTERS (per synth)
     Keys with special meaning:
       notes=N        held notes. 0 is idle. Left out of a name, it means 8 (1 for monos).
       preset=typical your everyday preset; this is what the tiers are based on if present.
-                     Any other preset=name is just an ordinary condition. (The old names
-                     "Synth__typical" and "Hall__heavy" still work and mean preset=...)
+                     A bare effect master (Hall.RPP) is stamped as Hall__preset=typical.
+                     Keep it: other presets are compared against it, and an effect with no
+                     preset=typical project gets no reference load or tier.
+                     Any other preset=name (preset=heavy, preset=basic, ...) is just an
+                     ordinary condition: build a master with that preset loaded, save it as
+                     masters/Hall__preset=heavy.RPP, stamp and run. They appear as columns in
+                     summary.csv and with a cost over preset=typical in cost_over_base.csv
+                     and the report. For filter chips, see FILTER_FACTORS under TUNING.
+                     (The old names "Synth__typical" and "Hall__heavy" still work and mean
+                     preset=...)
     Anything numeric becomes a ladder (see ANALYSE): unison=1,4,8 or grains=8,32. The same
     holds for any other factor you vary with the rest held fixed, e.g. unison=1,4,8 inside
     mode=granular.
@@ -468,10 +476,34 @@ STEP 7. ANALYSE
     REF_POLY = 8              keep equal to --config-notes
     THRESHOLDS                (workhorse max, acceptable max) per class.
                               Mono values are placeholders; tune them.
-    WARMUP_RUNS = 0           discard leading runs (run 0 wasn't slower)
+    WARMUP_RUNS = 0           discard the first N runs of each project (run 0 wasn't slower)
+    FILTER_FACTORS = ()       condition keys that get their own row of filter chips in
+                              report.html, e.g. ("preset",) or ("preset", "quality").
+                              See FILTER CHIPS FOR CONDITIONS below.
     REDUNDANT_FACTOR = 2.0    redundancy flag multiple
     MIN_INCREMENT = 0.002     minimum summed load increment for an interaction ratio
     HTML_REPORT = True        write results/report.html
+
+  FILTER CHIPS FOR CONDITIONS (FILTER_FACTORS)
+    By default report.html has chips for synths, class, Type (instrument modes) and the
+    categories from effects.csv, plus a free-text "Filter conditions" box (words that must
+    appear in a heatmap column name; a leading - excludes, e.g. "heavy" or "-heavy").
+    To get a row of chips for any other condition key, list the key in FILTER_FACTORS at
+    the top of scripts/analyze.py and re-run analyze.py:
+      FILTER_FACTORS = ("preset",)             chips: basic / heavy / typical
+      FILTER_FACTORS = ("preset", "quality")   one row per key
+    - Any key found in your project names works (preset, quality, instances, unison, ...).
+    - Both tabs work the same way. A tab shows a key's row only if some plugin on that tab
+      has the key, and the row lists only the levels found on that tab. A key used by both
+      instruments and effects gets a row on each tab.
+    - If some projects on the tab lack the key, the row also gets a "no <key>" chip (for
+      preset, that is every plugin that has no preset=... project).
+    - A row filters the ladders, heatmap, interactions and project table together.
+    - Instruments already have a Type filter built from mode= and tags.csv; a "mode" row
+      would be a second, more literal filter on the same thing. notes= is better handled
+      by the existing "keep notes=" control.
+    Check the spelling of keys and levels against the "Conditions found" list that
+    analyze.py prints; a typo shows up there as its own level.
 
 --------------------------------------------------------------------------
 AUTOMATING MASTERS FROM A PLUGIN FOLDER (optional)
