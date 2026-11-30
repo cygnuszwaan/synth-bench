@@ -513,39 +513,54 @@ AUTOMATING MASTERS FROM A PLUGIN FOLDER (optional)
   masters (Synth__mode=...) are still made by hand. Everything here is optional; the manual
   steps above work as before.
 
-  Example layout (any depth; the top-level folder decides instrument or effect):
+  Example layout (any depth; the top-level folder decides instrument or effect; only
+  "Instruments" is special, every other top-level folder holds effects):
     Plugins/
       Instruments/Synthesizers/Analog/Diva.vst3
       Instruments/Synthesizers/Deep Designers/Serum2.vst3
       Audio Effects/Dynamics/Compressors/FabFilter Pro-C 2.vst3
       Audio Effects/Reverb/ValhallaRoom.vst3
+      Utilities/Meters/Youlean Loudness Meter.vst3      (the top-level name is up to you)
 
   STEP A. SCAN THE FOLDER
     cd /path/to/synth-bench          (the scan writes its files into the folder you run it from)
     python3 scripts/plugins.py scan /path/to/Plugins --write-effects --write-tags
     Without the two flags it only writes plugins.tsv. The flags are what fill the other files:
-      --write-effects   writes effects.csv   (effect,category,group,vendor)
+      --write-effects   updates effects.csv  (effect,category,group,vendor)
       --write-tags      adds rows to tags.csv (instruments only)
     Writes plugins.tsv: one row per plugin with kind (instrument/effect), the cleaned master
     name, category, group, and every folder tag. Rules:
-      - Anything under a top-level folder named "Audio Effects" is an effect; everything else
-        is an instrument. Use --fx-top "Name" if your effects folder is called something else.
-        Scanning a folder that IS "Audio Effects" or "Instruments" works too. For any other
-        folder (e.g. one called Reverbs) use --kind-all effect (or instrument). The scan
-        prints a WARNING when it finds no effects. The kind decides which template is used
-        for the master, so check the counts it prints ("N instruments, M effects"); the
-        script's console output also shows the kind and the template for every plugin.
+      - Anything under a top-level folder named "Instruments" is an instrument (any capitals).
+        Every other top-level folder, whatever it is called, holds effects. Use
+        --instr-top "Name" if your instruments folder is called something else. (The old
+        --fx-top option is ignored.)
+        Scanning a folder that IS "Instruments" works too. To scan a folder of effects
+        directly (e.g. Audio Effects itself, or one called Reverbs) use --kind-all effect,
+        which treats everything under it as an effect and takes the category from the first
+        folder inside it. The scan prints a note when it finds no instruments, which
+        usually means the folder is spelled differently. The kind decides which template is
+        used for the master, so check the counts it prints ("N instruments, M effects");
+        the script's console output also shows the kind and the template for every plugin.
       - category = the broad folder (first one below the top level); group = the finer,
-        deepest folder (blank if there is only one level).
+        deepest folder (blank if there is only one level). The top-level folder itself is
+        never the category, unless the plugin sits directly in it.
         Audio Effects/Dynamics/Compressors/X  ->  category dynamics, group compressors
+        Utilities/Meters/X                    ->  category meters
+        Misc/X                                ->  category misc
       - Names are cleaned to what stamp.py accepts: spaces become hyphens, other odd characters
         are dropped, and underscores become hyphens ("FabFilter Pro-C 2" -> FabFilter-Pro-C-2).
       - A plugin filed in two folders (or as both .vst3 and .vst) becomes ONE master: the first
         folder decides its category, and VST3 is preferred over VST2. The scan prints a note.
       - Plugin bundles and symlinks are treated as plugins and never opened.
-    Add --write-effects to (over)write effects.csv with effect,category,group,vendor. The old
-    file is saved as effects.csv.bak, vendor values for names that still match are kept, and
-    your hand-typed categories ARE replaced by the folder names.
+    Add --write-effects to update effects.csv (effect,category,group,vendor). The old file is
+    saved as effects.csv.bak (only the latest backup is kept). Effects found in this scan are
+    added, and their categories ARE replaced by the folder names; vendor values already in the
+    file are kept. Rows for plugins this scan did NOT find are kept exactly as they are. This
+    matters because analyze.py shows a plugin on the Effects tab only if it is listed in
+    effects.csv: if a scan of part of your library dropped the rest, all their earlier results
+    would move to the Instruments tab. (If that has happened, scan the whole library again
+    with --write-effects to put them back.) To write only what this scan found, dropping
+    everything else, add --replace-effects; use it to clear out plugins you have deleted.
     The vendor is read from the plugin bundle itself (macOS), in this order: the VST3's
     moduleinfo.json "Vendor", then the copyright line in Info.plist, then the bundle id
     (com.fabfilter.x -> "fabfilter", lowercase, so a last resort). Legal suffixes (GmbH, LLC,

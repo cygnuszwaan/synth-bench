@@ -7,11 +7,12 @@
   python3 scripts/plugins.py list --folder Compressors --folder Limiters --names
 
 The folder tree is the tag source. For  Audio Effects/Dynamics/Compressors/Foo.vst3 :
-    kind     = effect                 (top-level folder listed in --fx-top)
+    kind     = effect                 (any top-level folder except Instruments)
     category = dynamics               (broad: the first folder below the top-level one)
     group    = compressors            (fine: the deepest folder, if the plugin is 2+ levels deep)
     tags     = audio-effects|dynamics|compressors  (every folder above the plugin)
-Anything not under --fx-top is an instrument.
+The only special top-level folder is "Instruments" (--instr-top NAME to change it): plugins under it
+are instruments. Everything else, whatever the top-level folder is called, is an effect.
 
 plugins.tsv is the catalog. build_masters.lua reads build_list.tsv (made by `list`), and
 run_bench.py --folder reads plugins.tsv. Nothing here touches Reaper.
@@ -99,12 +100,13 @@ def read_vendor_map(path):
     return {clean_vendor(r[0]).lower(): r[1].strip() for r in rows if len(r) > 1 and r[1].strip()}
 
 
-def scan(root, fx_top, aliases, instr_top="Instruments", kind_all=None, vendor_map=None):
+def scan(root, aliases, instr_top="Instruments", kind_all=None, vendor_map=None):
     root = Path(root).expanduser()
     if not root.is_dir():
         raise SystemExit(f"{root} is not a folder")
-    # Scanning from inside "Audio Effects" (or "Instruments") itself: count that folder as the top level
-    root_is_top = slug(root.name) in (slug(fx_top), slug(instr_top)) and not kind_all
+    # Scanning from inside "Instruments" itself: count that folder as the top level.
+    # (To scan inside a folder of effects, use kind_all="effect".)
+    root_is_top = slug(root.name) == slug(instr_top) and not kind_all
     found = []  # (stem, ext, rel_folders, path)
     for dirpath, dirnames, filenames in os.walk(root):
         rel = Path(dirpath).relative_to(root).parts
@@ -155,7 +157,7 @@ def scan(root, fx_top, aliases, instr_top="Instruments", kind_all=None, vendor_m
             if rel not in folders:
                 folders.append(rel)
         first = folders[0]
-        is_fx = (kind_all == "effect") if kind_all else slug(first[0]) == slug(fx_top)
+        is_fx = (kind_all == "effect") if kind_all else slug(first[0]) != slug(instr_top)
         below = [slug(p) for p in (first if kind_all else first[1:])]
         category = below[0] if below else slug(first[0])          # broad
         group = below[-1] if len(below) >= 2 else ""             # fine
@@ -224,7 +226,11 @@ def backup(path):
         print(f"  (backed up {p} -> {p}.bak)")
 
 
-def write_effects_csv(rows):
+def write_effects_csv(rows, replace=False):
+    """Update effects.csv from a scan. By default the file is MERGED: effects found in this scan are
+    added or refreshed, and rows already in the file for plugins this scan didn't see are kept (so
+    scanning part of the library can't drop the rest: analyze.py treats a plugin as an effect only
+    if it is listed here). replace=True writes only what this scan found."""
     old = {}
     if Path("effects.csv").exists():
         with open("effects.csv", encoding="utf-8-sig", newline="") as fh:
@@ -233,18 +239,33 @@ def write_effects_csv(rows):
                     old[r["effect"]] = r
     backup("effects.csv")
     fx = [r for r in rows if r["kind"] == "effect"]
+    scanned = {r["master"] for r in fx}
+    out = {r["master"]: [r["master"], r["category"], r["group"],
+                         old.get(r["master"], {}).get("vendor", "").strip() or r.get("vendor", "")]
+           for r in fx}
+    kept = [n for n in old if n not in scanned]
+    if not replace:
+        for n in kept:
+            o = old[n]
+            out[n] = [n, (o.get("category") or "").strip(), (o.get("group") or "").strip(),
+                      (o.get("vendor") or "").strip()]
     with open("effects.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["effect", "category", "group", "vendor"])
-        for r in fx:
-            w.writerow([r["master"], r["category"], r["group"],
-                        old.get(r["master"], {}).get("vendor", "").strip() or r.get("vendor", "")])
-    print(f"wrote effects.csv: {len(fx)} effects")
-    missing = [n for n in old if n not in {r['master'] for r in fx}]
-    if missing:
-        print(f"  note: {len(missing)} names in the old effects.csv are not in the scan "
-              f"(old names that don't match a file? add them to aliases.csv): {', '.join(missing[:8])}"
-              f"{' ...' if len(missing) > 8 else ''}")
+        for n in sorted(out, key=str.lower):
+            w.writerow(out[n])
+    if replace:
+        print(f"wrote effects.csv: {len(fx)} effects (--replace-effects: only this scan)")
+        if kept:
+            print(f"  note: {len(kept)} names in the old effects.csv are not in the scan and were REMOVED, "
+                  f"so their results will show on the Instruments tab: {', '.join(kept[:8])}"
+                  f"{' ...' if len(kept) > 8 else ''}")
+    else:
+        print(f"wrote effects.csv: {len(out)} effects ({len(fx)} from this scan, "
+              f"{len(kept)} kept from the old file because this scan didn't see them)")
+        if kept:
+            print("  (old names that don't match a plugin file? add them to aliases.csv; to drop "
+                  "effects that no longer exist, scan with --replace-effects)")
 
 
 def write_tags_csv(rows, depth, keep_top=False):
@@ -281,16 +302,23 @@ def main():
 
     s = sub.add_parser("scan", help="walk the plugin folder and write plugins.tsv")
     s.add_argument("root")
-    s.add_argument("--fx-top", default="Audio Effects", help="top-level folder that holds effects")
-    s.add_argument("--instr-top", default="Instruments", help="top-level folder that holds instruments")
+    s.add_argument("--fx-top", help=argparse.SUPPRESS)      # no longer used; accepted so old commands run
+    s.add_argument("--instr-top", default="Instruments",
+                   help="the one special top-level folder: plugins under it are instruments, "
+                        "everything else is an effect (default: Instruments)")
     s.add_argument("--kind-all", choices=["instrument", "effect"],
-                   help="treat EVERYTHING under the scanned folder as this kind (e.g. you scanned a "
-                        "folder of reverbs and it has no Audio Effects / Instruments level)")
+                   help="treat EVERYTHING under the scanned folder as this kind (e.g. you scanned "
+                        "a folder of reverbs, or the Audio Effects folder itself)")
     s.add_argument("--aliases", default="aliases.csv",
                    help="optional csv: file_stem,master_name (to match names already in your results)")
     s.add_argument("--vendors", default="vendors.csv",
                    help="optional csv: raw,vendor (to tidy the vendor names the plugins report)")
-    s.add_argument("--write-effects", action="store_true", help="(over)write effects.csv; vendor values already in it are kept, blanks are filled from the plugins")
+    s.add_argument("--write-effects", action="store_true",
+                   help="update effects.csv: effects in this scan are added/refreshed, rows for plugins "
+                        "not in this scan are kept; vendor values already in it are kept, blanks are "
+                        "filled from the plugins")
+    s.add_argument("--replace-effects", action="store_true",
+                   help="with --write-effects: write ONLY what this scan found (drops everything else)")
     s.add_argument("--write-tags", action="store_true", help="add instrument rows to tags.csv, keeping existing rows")
     s.add_argument("--tag-depth", choices=["leaf", "all"], default="leaf",
                    help="tags.csv: one tag per instrument (deepest folder) or one per folder level")
@@ -304,7 +332,10 @@ def main():
 
     a = ap.parse_args()
     if a.cmd == "scan":
-        rows, notes = scan(a.root, a.fx_top, read_aliases(a.aliases), a.instr_top, a.kind_all,
+        if a.fx_top:
+            print("note: --fx-top is no longer used. Any top-level folder other than "
+                  f"'{a.instr_top}' now counts as effects.")
+        rows, notes = scan(a.root, read_aliases(a.aliases), a.instr_top, a.kind_all,
                            read_vendor_map(a.vendors))
         write_tsv(CATALOG, rows, COLS)
         ne = sum(r["kind"] == "effect" for r in rows)
@@ -319,15 +350,14 @@ def main():
                   f"(those left blank keep any vendor already in effects.csv)")
             print("  vendors found: " + ", ".join(f"{v} ({n})" for v, n in Counter(r["vendor"] for r in got).most_common(12))
                   + (" ..." if len({r["vendor"] for r in got}) > 12 else ""))
-        tops = sorted({r["folders"].split(" ; ")[0].split("/")[0] for r in rows})
-        if rows and ne == 0 and not a.kind_all:
-            print(f"  WARNING: 0 effects. A plugin counts as an effect only when it sits under a folder "
-                  f"named '{a.fx_top}'. Top-level folders found: {', '.join(tops[:8])}. "
-                  f"Use --fx-top NAME, or --kind-all effect if you scanned a folder of effects.")
-        elif rows and ne == len(rows) and not a.kind_all and slug(Path(a.root).name) != slug(a.fx_top):
-            print("  WARNING: every plugin was classed as an effect; check --fx-top.")
+        if rows and ne == len(rows) and not a.kind_all:
+            tops = sorted({r["folders"].split(" ; ")[0].split("/")[0] for r in rows})
+            print(f"  note: no instruments found. Only plugins under a top-level folder named "
+                  f"'{a.instr_top}' count as instruments; everything else is an effect. "
+                  f"Top-level folders found: {', '.join(tops[:8])}. "
+                  f"Use --instr-top NAME if yours is called something else.")
         if a.write_effects:
-            write_effects_csv(rows)
+            write_effects_csv(rows, a.replace_effects)
         if a.write_tags:
             write_tags_csv(rows, a.tag_depth, bool(a.kind_all))
         return

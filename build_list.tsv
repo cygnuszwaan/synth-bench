@@ -1,11 +1,524 @@
 master	kind	format	fx_name	category	group	tags	folders	alt_formats
-Convoluter	effect	vst	Convoluter	convolution		audio-effects|convolution	Audio Effects/Convolution	
-FutzBox	effect	vst3	FutzBox	convolution		audio-effects|convolution	Audio Effects/Convolution	
-kHs-Convolver	effect	vst3	kHs Convolver	convolution		audio-effects|convolution	Audio Effects/Convolution	
-MCabinet	effect	vst3	MCabinet	convolution		audio-effects|convolution	Audio Effects/Convolution	
-MCabinetMB	effect	vst3	MCabinetMB	convolution		audio-effects|convolution	Audio Effects/Convolution	
-MConvolutionEZ	effect	vst3	MConvolutionEZ	convolution		audio-effects|convolution	Audio Effects/Convolution	
-MConvolutionMB	effect	vst3	MConvolutionMB	convolution		audio-effects|convolution	Audio Effects/Convolution	
-MMicSim	effect	vst3	MMicSim	convolution		audio-effects|convolution	Audio Effects/Convolution	
-PlaceIt	effect	vst3	PlaceIt	convolution		audio-effects|convolution	Audio Effects/Convolution	
-Topos	effect	vst3	Topos	convolution		audio-effects|convolution	Audio Effects/Convolution	
+Acceleration	effect	vst	Acceleration	brightness		brightness	Brightness	
+Acceleration2	effect	vst	Acceleration2	brightness		brightness	Brightness	
+ADClip7	effect	vst	ADClip7	clipping		clipping	Clipping	
+ADClip8	effect	vst	ADClip8	clipping		clipping	Clipping	
+ADClip9	effect	vst	ADClip9	clipping		clipping	Clipping	
+ADT	effect	vst	ADT	ambience		ambience	Ambience	
+Air	effect	vst	Air	brightness		brightness	Brightness	
+Air2	effect	vst	Air2	brightness		brightness	Brightness	
+Air3	effect	vst	Air3	brightness		brightness	Brightness	
+Air4	effect	vst	Air4	brightness		brightness	Brightness	
+AngleEQ	effect	vst	AngleEQ	filter		filter	Filter	
+AngleFilter	effect	vst	AngleFilter	filter		filter	Filter	
+Apicolypse	effect	vst	Apicolypse	tone-color		tone-color	Tone Color	
+AQuickVoiceClip	effect	vst	AQuickVoiceClip	clipping		clipping	Clipping	
+AtmosphereBuss	effect	vst	AtmosphereBuss	consoles		consoles	Consoles	
+AtmosphereChannel	effect	vst	AtmosphereChannel	consoles		consoles	Consoles	
+Aura	effect	vst	Aura	effects		effects	Effects	
+AutoPan	effect	vst	AutoPan	stereo		stereo	Stereo	
+Average	effect	vst	Average	filter		filter	Filter	
+AverMatrix	effect	vst	AverMatrix	filter		filter	Filter	
+Balanced	effect	vst	Balanced	utility		utility	Utility	
+BassAmp	effect	vst	BassAmp	amp-sims		amp-sims	Amp Sims	
+BassDrive	effect	vst	BassDrive	amp-sims		amp-sims	Amp Sims	
+BassKit	effect	vst	BassKit	bass		bass	Bass	
+Baxandall	effect	vst	Baxandall	filter		filter	Filter	
+Baxandall2	effect	vst	Baxandall2	filter		filter	Filter	
+Baxandall3	effect	vst	Baxandall3	filter		filter	Filter	
+Beam	effect	vst	Beam	dithers		dithers	Dithers	
+BezEQ	effect	vst	BezEQ	filter		filter	Filter	
+BezEQ2	effect	vst	BezEQ2	filter		filter	Filter	
+BezEQ3	effect	vst	BezEQ3	filter		filter	Filter	
+BeziComp	effect	vst	BeziComp	dynamics		dynamics	Dynamics	
+BigAmp	effect	vst	BigAmp	amp-sims		amp-sims	Amp Sims	
+Biquad	effect	vst	Biquad	biquads		biquads	Biquads	
+Biquad2	effect	vst	Biquad2	biquads		biquads	Biquads	
+BiquadDouble	effect	vst	BiquadDouble	biquads		biquads	Biquads	
+BiquadHiLo	effect	vst	BiquadHiLo	biquads		biquads	Biquads	
+BiquadNonLin	effect	vst	BiquadNonLin	biquads		biquads	Biquads	
+BiquadOneHalf	effect	vst	BiquadOneHalf	biquads		biquads	Biquads	
+BiquadPlus	effect	vst	BiquadPlus	biquads		biquads	Biquads	
+BiquadStack	effect	vst	BiquadStack	biquads		biquads	Biquads	
+BiquadTriple	effect	vst	BiquadTriple	biquads		biquads	Biquads	
+BitDualPan	effect	vst	BitDualPan	utility		utility	Utility	
+BitGlitter	effect	vst	BitGlitter	lo-fi		lo-fi	Lo-Fi	
+BitShiftGain	effect	vst	BitShiftGain	utility		utility	Utility	
+BitShiftPan	effect	vst	BitShiftPan	utility		utility	Utility	
+BlockParty	effect	vst	BlockParty	dynamics		dynamics	Dynamics	
+BrassRider	effect	vst	BrassRider	dynamics		dynamics	Dynamics	
+BrightAmbience	effect	vst	BrightAmbience	ambience		ambience	Ambience	
+BrightAmbience2	effect	vst	BrightAmbience2	ambience		ambience	Ambience	
+BrightAmbience3	effect	vst	BrightAmbience3	ambience		ambience	Ambience	
+BuildATPDF	effect	vst	BuildATPDF	dithers		dithers	Dithers	
+BussColors4	effect	vst	BussColors4	tone-color		tone-color	Tone Color	
+ButterComp	effect	vst	ButterComp	dynamics		dynamics	Dynamics	
+ButterComp2	effect	vst	ButterComp2	dynamics		dynamics	Dynamics	
+C5RawBuss	effect	vst	C5RawBuss	consoles		consoles	Consoles	
+C5RawChannel	effect	vst	C5RawChannel	consoles		consoles	Consoles	
+Cabs	effect	vst	Cabs	amp-sims		amp-sims	Amp Sims	
+Cabs2	effect	vst	Cabs2	amp-sims		amp-sims	Amp Sims	
+Calibre	effect	vst	Calibre	tone-color		tone-color	Tone Color	
+Cans	effect	vst	Cans	utility		utility	Utility	
+CansAW	effect	vst	CansAW	utility		utility	Utility	
+Capacitor	effect	vst	Capacitor	filter		filter	Filter	
+Capacitor2	effect	vst	Capacitor2	filter		filter	Filter	
+Chamber	effect	vst	Chamber	reverb		reverb	Reverb	
+Chamber2	effect	vst	Chamber2	reverb		reverb	Reverb	
+Channel4	effect	vst	Channel4	tone-color		tone-color	Tone Color	
+Channel5	effect	vst	Channel5	tone-color		tone-color	Tone Color	
+Channel6	effect	vst	Channel6	tone-color		tone-color	Tone Color	
+Channel7	effect	vst	Channel7	tone-color		tone-color	Tone Color	
+Channel8	effect	vst	Channel8	tone-color		tone-color	Tone Color	
+Channel9	effect	vst	Channel9	tone-color		tone-color	Tone Color	
+ChannelX	effect	vst	ChannelX	tone-color		tone-color	Tone Color	
+ChimeyDeluxe	effect	vst	ChimeyDeluxe	amp-sims		amp-sims	Amp Sims	
+ChimeyGuitar	effect	vst	ChimeyGuitar	amp-sims		amp-sims	Amp Sims	
+ChimeyGuitar2	effect	vst	ChimeyGuitar2	amp-sims		amp-sims	Amp Sims	
+Chorus	effect	vst	Chorus	ambience		ambience	Ambience	
+ChorusEnsemble	effect	vst	ChorusEnsemble	ambience		ambience	Ambience	
+ChromeOxide	effect	vst	ChromeOxide	lo-fi		lo-fi	Lo-Fi	
+Cider	effect	vst	Cider	tone-color		tone-color	Tone Color	
+ClearCoat	effect	vst	ClearCoat	ambience		ambience	Ambience	
+ClipOnly	effect	vst	ClipOnly	clipping		clipping	Clipping	
+ClipOnly2	effect	vst	ClipOnly2	clipping		clipping	Clipping	
+ClipOnly3	effect	vst	ClipOnly3	clipping		clipping	Clipping	
+ClipSoftly	effect	vst	ClipSoftly	clipping		clipping	Clipping	
+CloudCoat	effect	vst	CloudCoat	effects		effects	Effects	
+Coils	effect	vst	Coils	subtlety		subtlety	Subtlety	
+Coils2	effect	vst	Coils2	subtlety		subtlety	Subtlety	
+Cojones	effect	vst	Cojones	lo-fi		lo-fi	Lo-Fi	
+Compresaturator	effect	vst	Compresaturator	dynamics		dynamics	Dynamics	
+Console0Buss	effect	vst	Console0Buss	consoles		consoles	Consoles	
+Console0Channel	effect	vst	Console0Channel	consoles		consoles	Consoles	
+Console4Buss	effect	vst	Console4Buss	consoles		consoles	Consoles	
+Console4Channel	effect	vst	Console4Channel	consoles		consoles	Consoles	
+Console5Buss	effect	vst	Console5Buss	consoles		consoles	Consoles	
+Console5Channel	effect	vst	Console5Channel	consoles		consoles	Consoles	
+Console5DarkCh	effect	vst	Console5DarkCh	consoles		consoles	Consoles	
+Console6Buss	effect	vst	Console6Buss	consoles		consoles	Consoles	
+Console6Channel	effect	vst	Console6Channel	consoles		consoles	Consoles	
+Console7Buss	effect	vst	Console7Buss	consoles		consoles	Consoles	
+Console7Cascade	effect	vst	Console7Cascade	consoles		consoles	Consoles	
+Console7Channel	effect	vst	Console7Channel	consoles		consoles	Consoles	
+Console7Crunch	effect	vst	Console7Crunch	consoles		consoles	Consoles	
+Console8BussHype	effect	vst	Console8BussHype	consoles		consoles	Consoles	
+Console8BussIn	effect	vst	Console8BussIn	consoles		consoles	Consoles	
+Console8BussOut	effect	vst	Console8BussOut	consoles		consoles	Consoles	
+Console8ChannelHype	effect	vst	Console8ChannelHype	consoles		consoles	Consoles	
+Console8ChannelIn	effect	vst	Console8ChannelIn	consoles		consoles	Consoles	
+Console8ChannelOut	effect	vst	Console8ChannelOut	consoles		consoles	Consoles	
+Console8LiteBuss	effect	vst	Console8LiteBuss	consoles		consoles	Consoles	
+Console8LiteChannel	effect	vst	Console8LiteChannel	consoles		consoles	Consoles	
+Console8SubHype	effect	vst	Console8SubHype	consoles		consoles	Consoles	
+Console8SubIn	effect	vst	Console8SubIn	consoles		consoles	Consoles	
+Console8SubOut	effect	vst	Console8SubOut	consoles		consoles	Consoles	
+Console9Buss	effect	vst	Console9Buss	consoles		consoles	Consoles	
+Console9Channel	effect	vst	Console9Channel	consoles		consoles	Consoles	
+ConsoleHBuss	effect	vst	ConsoleHBuss	consoles		consoles	Consoles	
+ConsoleHChannel	effect	vst	ConsoleHChannel	consoles		consoles	Consoles	
+ConsoleHPre	effect	vst	ConsoleHPre	consoles		consoles	Consoles	
+ConsoleLABuss	effect	vst	ConsoleLABuss	consoles		consoles	Consoles	
+ConsoleLAChannel	effect	vst	ConsoleLAChannel	consoles		consoles	Consoles	
+ConsoleMCBuss	effect	vst	ConsoleMCBuss	consoles		consoles	Consoles	
+ConsoleMCChannel	effect	vst	ConsoleMCChannel	consoles		consoles	Consoles	
+ConsoleMDBuss	effect	vst	ConsoleMDBuss	consoles		consoles	Consoles	
+ConsoleMDChannel	effect	vst	ConsoleMDChannel	consoles		consoles	Consoles	
+ConsoleX2Buss	effect	vst	ConsoleX2Buss	consoles		consoles	Consoles	
+ConsoleX2Channel	effect	vst	ConsoleX2Channel	consoles		consoles	Consoles	
+ConsoleX2Pre	effect	vst	ConsoleX2Pre	consoles		consoles	Consoles	
+ConsoleX3	effect	vst	ConsoleX3	consoles		consoles	Consoles	
+ConsoleXBuss	effect	vst	ConsoleXBuss	consoles		consoles	Consoles	
+ConsoleXChannel	effect	vst	ConsoleXChannel	consoles		consoles	Consoles	
+ConsoleXPre	effect	vst	ConsoleXPre	consoles		consoles	Consoles	
+ContentHideD	effect	vst	ContentHideD	utility		utility	Utility	
+CreamCoat	effect	vst	CreamCoat	reverb		reverb	Reverb	
+Creature	effect	vst	Creature	saturation		saturation	Saturation	
+CrickBass	effect	vst	CrickBass	amp-sims		amp-sims	Amp Sims	
+CrunchCoat	effect	vst	CrunchCoat	reverb		reverb	Reverb	
+CrunchyGrooveWear	effect	vst	CrunchyGrooveWear	lo-fi		lo-fi	Lo-Fi	
+Crystal	effect	vst	Crystal	tone-color		tone-color	Tone Color	
+CStrip	effect	vst	CStrip	filter		filter	Filter	
+CStrip2	effect	vst	CStrip2	filter		filter	Filter	
+curve	effect	vst	curve	dynamics		dynamics	Dynamics	
+Dark	effect	vst	Dark	dithers		dithers	Dithers	
+DarkNoise	effect	vst	DarkNoise	noise		noise	Noise	
+Dattorro	effect	vst	Dattorro	filter		filter	Filter	
+DCVoltage	effect	vst	DCVoltage	utility		utility	Utility	
+DeBess	effect	vst	DeBess	brightness		brightness	Brightness	
+DeBez	effect	vst	DeBez	lo-fi		lo-fi	Lo-Fi	
+Deckwrecka	effect	vst	Deckwrecka	lo-fi		lo-fi	Lo-Fi	
+DeCrackle	effect	vst	DeCrackle	utility		utility	Utility	
+DeEss	effect	vst	DeEss	brightness		brightness	Brightness	
+DeHiss	effect	vst	DeHiss	brightness		brightness	Brightness	
+DeNoise	effect	vst	DeNoise	noise		noise	Noise	
+Density	effect	vst	Density	distortion		distortion	Distortion	
+Density2	effect	vst	Density2	distortion		distortion	Distortion	
+Density3	effect	vst	Density3	distortion		distortion	Distortion	
+DeRez	effect	vst	DeRez	lo-fi		lo-fi	Lo-Fi	
+DeRez2	effect	vst	DeRez2	lo-fi		lo-fi	Lo-Fi	
+DeRez3	effect	vst	DeRez3	lo-fi		lo-fi	Lo-Fi	
+DeRez4	effect	vst	DeRez4	lo-fi		lo-fi	Lo-Fi	
+DeRez5	effect	vst	DeRez5	lo-fi		lo-fi	Lo-Fi	
+Desk	effect	vst	Desk	subtlety		subtlety	Subtlety	
+Desk4	effect	vst	Desk4	saturation		saturation	Saturation	
+DigitalBlack	effect	vst	DigitalBlack	dynamics		dynamics	Dynamics	
+Discontapeity	effect	vst	Discontapeity	subtlety		subtlety	Subtlety	
+Discontinuity	effect	vst	Discontinuity	subtlety		subtlety	Subtlety	
+Disintegrate	effect	vst	Disintegrate	effects		effects	Effects	
+Distance	effect	vst	Distance	filter		filter	Filter	
+Distance2	effect	vst	Distance2	filter		filter	Filter	
+Distance3	effect	vst	Distance3	filter		filter	Filter	
+Distortion	effect	vst	Distortion	distortion		distortion	Distortion	
+Ditherbox	effect	vst	Ditherbox	dithers		dithers	Dithers	
+DitherFloat	effect	vst	DitherFloat	dithers		dithers	Dithers	
+DitherMeDiskers	effect	vst	DitherMeDiskers	dithers		dithers	Dithers	
+DitherMeTimbers	effect	vst	DitherMeTimbers	dithers		dithers	Dithers	
+Donut	effect	vst	Donut	filter		filter	Filter	
+Doublelay	effect	vst	Doublelay	ambience		ambience	Ambience	
+DoublePaul	effect	vst	DoublePaul	dithers		dithers	Dithers	
+Drive	effect	vst	Drive	distortion		distortion	Distortion	
+DrumSlam	effect	vst	DrumSlam	dynamics		dynamics	Dynamics	
+DubCenter	effect	vst	DubCenter	bass		bass	Bass	
+Dubly	effect	vst	Dubly	effects		effects	Effects	
+Dubly2	effect	vst	Dubly2	effects		effects	Effects	
+Dubly3	effect	vst	Dubly3	effects		effects	Effects	
+DubPlate	effect	vst	DubPlate	utility		utility	Utility	
+DubPlate2	effect	vst	DubPlate2	utility		utility	Utility	
+DubSub	effect	vst	DubSub	bass		bass	Bass	
+DubSub2	effect	vst	DubSub2	bass		bass	Bass	
+DustBunny	effect	vst	DustBunny	lo-fi		lo-fi	Lo-Fi	
+Dynamics	effect	vst	Dynamics	dynamics		dynamics	Dynamics	
+Dynamics2	effect	vst	Dynamics2	dynamics		dynamics	Dynamics	
+Dynamics3	effect	vst	Dynamics3	dynamics		dynamics	Dynamics	
+Dyno	effect	vst	Dyno	saturation		saturation	Saturation	
+Echojam	effect	vst	Echojam	ambience		ambience	Ambience	
+Edge	effect	vst	Edge	distortion		distortion	Distortion	
+EdIsDim	effect	vst	EdIsDim	utility		utility	Utility	
+Elation	effect	vst	Elation	tone-color		tone-color	Tone Color	
+ElectroHat	effect	vst	ElectroHat	noise		noise	Noise	
+Elliptical	effect	vst	Elliptical	bass		bass	Bass	
+Energy	effect	vst	Energy	effects		effects	Effects	
+Energy2	effect	vst	Energy2	effects		effects	Effects	
+Ensemble	effect	vst	Ensemble	ambience		ambience	Ambience	
+EQ	effect	vst	EQ	filter		filter	Filter	
+EveryConsole	effect	vst	EveryConsole	consoles		consoles	Consoles	
+EverySlew	effect	vst	EverySlew	brightness		brightness	Brightness	
+EveryTrim	effect	vst	EveryTrim	utility		utility	Utility	
+Exciter	effect	vst	Exciter	effects		effects	Effects	
+Facet	effect	vst	Facet	effects		effects	Effects	
+FastDistance	effect	vst	FastDistance	filter		filter	Filter	
+FatEQ	effect	vst	FatEQ	filter		filter	Filter	
+FathomFive	effect	vst	FathomFive	bass		bass	Bass	
+FinalClip	effect	vst	FinalClip	clipping		clipping	Clipping	
+FireAmp	effect	vst	FireAmp	amp-sims		amp-sims	Amp Sims	
+Flipity	effect	vst	Flipity	utility		utility	Utility	
+Floor	effect	vst	Floor	bass		bass	Bass	
+Flutter	effect	vst	Flutter	lo-fi		lo-fi	Lo-Fi	
+Flutter2	effect	vst	Flutter2	lo-fi		lo-fi	Lo-Fi	
+Focus	effect	vst	Focus	saturation		saturation	Saturation	
+Fracture	effect	vst	Fracture	effects		effects	Effects	
+Fracture2	effect	vst	Fracture2	effects		effects	Effects	
+FromTape	effect	vst	FromTape	tape		tape	Tape	
+Galactic	effect	vst	Galactic	reverb		reverb	Reverb	
+Galactic2	effect	vst	Galactic2	reverb		reverb	Reverb	
+Galactic3	effect	vst	Galactic3	reverb		reverb	Reverb	
+GalacticVibe	effect	vst	GalacticVibe	effects		effects	Effects	
+Gatelope	effect	vst	Gatelope	dynamics		dynamics	Dynamics	
+GlitchShifter	effect	vst	GlitchShifter	effects		effects	Effects	
+GoldenSlew	effect	vst	GoldenSlew	brightness		brightness	Brightness	
+Golem	effect	vst	Golem	utility		utility	Utility	
+GrindAmp	effect	vst	GrindAmp	amp-sims		amp-sims	Amp Sims	
+Gringer	effect	vst	Gringer	effects		effects	Effects	
+GrooveWear	effect	vst	GrooveWear	lo-fi		lo-fi	Lo-Fi	
+GuitarConditioner	effect	vst	GuitarConditioner	effects		effects	Effects	
+HardVacuum	effect	vst	HardVacuum	distortion		distortion	Distortion	
+Hermepass	effect	vst	Hermepass	bass		bass	Bass	
+HermeTrim	effect	vst	HermeTrim	utility		utility	Utility	
+HighGlossDither	effect	vst	HighGlossDither	dithers		dithers	Dithers	
+HighImpact	effect	vst	HighImpact	distortion		distortion	Distortion	
+Highpass	effect	vst	Highpass	filter		filter	Filter	
+Highpass2	effect	vst	Highpass2	filter		filter	Filter	
+HipCrush	effect	vst	HipCrush	lo-fi		lo-fi	Lo-Fi	
+Holt	effect	vst	Holt	filter		filter	Filter	
+Holt2	effect	vst	Holt2	filter		filter	Filter	
+Hombre	effect	vst	Hombre	ambience		ambience	Ambience	
+Huge	effect	vst	Huge	saturation		saturation	Saturation	
+Hull	effect	vst	Hull	filter		filter	Filter	
+Hull2	effect	vst	Hull2	filter		filter	Filter	
+Hype	effect	vst	Hype	subtlety		subtlety	Subtlety	
+Hypersoft	effect	vst	Hypersoft	saturation		saturation	Saturation	
+Hypersonic	effect	vst	Hypersonic	brightness		brightness	Brightness	
+HypersonX	effect	vst	HypersonX	brightness		brightness	Brightness	
+Infinity	effect	vst	Infinity	reverb		reverb	Reverb	
+Infinity2	effect	vst	Infinity2	reverb		reverb	Reverb	
+Inflamer	effect	vst	Inflamer	subtlety		subtlety	Subtlety	
+Infrasonic	effect	vst	Infrasonic	bass		bass	Bass	
+Interstage	effect	vst	Interstage	subtlety		subtlety	Subtlety	
+IronOxide5	effect	vst	IronOxide5	tape		tape	Tape	
+IronOxideClassic	effect	vst	IronOxideClassic	tape		tape	Tape	
+IronOxideClassic2	effect	vst	IronOxideClassic2	tape		tape	Tape	
+Isolator	effect	vst	Isolator	filter		filter	Filter	
+Isolator2	effect	vst	Isolator2	filter		filter	Filter	
+Isolator3	effect	vst	Isolator3	filter		filter	Filter	
+kAlienSpaceship	effect	vst	kAlienSpaceship	reverb		reverb	Reverb	
+Kalman	effect	vst	Kalman	filter		filter	Filter	
+kBeyond	effect	vst	kBeyond	reverb		reverb	Reverb	
+kCathedral	effect	vst	kCathedral	reverb		reverb	Reverb	
+kCathedral2	effect	vst	kCathedral2	reverb		reverb	Reverb	
+kCathedral3	effect	vst	kCathedral3	reverb		reverb	Reverb	
+kCathedral4	effect	vst	kCathedral4	reverb		reverb	Reverb	
+kCathedral5	effect	vst	kCathedral5	reverb		reverb	Reverb	
+kChamberAR	effect	vst	kChamberAR	ambience		ambience	Ambience	
+kCosmos	effect	vst	kCosmos	reverb		reverb	Reverb	
+kCyberCity	effect	vst	kCyberCity	reverb		reverb	Reverb	
+kGuitarHall	effect	vst	kGuitarHall	reverb		reverb	Reverb	
+kGuitarHall2	effect	vst	kGuitarHall2	reverb		reverb	Reverb	
+kPlate140	effect	vst	kPlate140	reverb		reverb	Reverb	
+kPlate240	effect	vst	kPlate240	reverb		reverb	Reverb	
+kPlateA	effect	vst	kPlateA	reverb		reverb	Reverb	
+kPlateB	effect	vst	kPlateB	reverb		reverb	Reverb	
+kPlateC	effect	vst	kPlateC	reverb		reverb	Reverb	
+kPlateD	effect	vst	kPlateD	reverb		reverb	Reverb	
+kRockstar	effect	vst	kRockstar	reverb		reverb	Reverb	
+kRockstar2	effect	vst	kRockstar2	reverb		reverb	Reverb	
+kStation	effect	vst	kStation	reverb		reverb	Reverb	
+kWoodRoom	effect	vst	kWoodRoom	reverb		reverb	Reverb	
+LeadAmp	effect	vst	LeadAmp	amp-sims		amp-sims	Amp Sims	
+LeftoMono	effect	vst	LeftoMono	utility		utility	Utility	
+LilAmp	effect	vst	LilAmp	amp-sims		amp-sims	Amp Sims	
+Logical4	effect	vst	Logical4	dynamics		dynamics	Dynamics	
+Longhand	effect	vst	Longhand	saturation		saturation	Saturation	
+Loud	effect	vst	Loud	distortion		distortion	Distortion	
+Lowpass	effect	vst	Lowpass	filter		filter	Filter	
+Lowpass2	effect	vst	Lowpass2	filter		filter	Filter	
+LRConvolve	effect	vst	LRConvolve	utility		utility	Utility	
+LRConvolve2	effect	vst	LRConvolve2	utility		utility	Utility	
+LRConvolve3	effect	vst	LRConvolve3	utility		utility	Utility	
+LRFlipTimer	effect	vst	LRFlipTimer	stereo		stereo	Stereo	
+Luxor	effect	vst	Luxor	tone-color		tone-color	Tone Color	
+MackEQ	effect	vst	MackEQ	filter		filter	Filter	
+Mackity	effect	vst	Mackity	distortion		distortion	Distortion	
+Mastering	effect	vst	Mastering	subtlety		subtlety	Subtlety	
+Mastering2	effect	vst	Mastering2	subtlety		subtlety	Subtlety	
+MatrixVerb	effect	vst	MatrixVerb	reverb		reverb	Reverb	
+Melt	effect	vst	Melt	ambience		ambience	Ambience	
+Meltdown	effect	vst	Meltdown	dynamics		dynamics	Dynamics	
+MidAmp	effect	vst	MidAmp	amp-sims		amp-sims	Amp Sims	
+MidSide	effect	vst	MidSide	utility		utility	Utility	
+Mojo	effect	vst	Mojo	saturation		saturation	Saturation	
+Monitoring	effect	vst	Monitoring	utility		utility	Utility	
+Monitoring2	effect	vst	Monitoring2	utility		utility	Utility	
+Monitoring3	effect	vst	Monitoring3	utility		utility	Utility	
+MoNoam	effect	vst	MoNoam	utility		utility	Utility	
+MSFlipTimer	effect	vst	MSFlipTimer	stereo		stereo	Stereo	
+MultiBandDistortion	effect	vst	MultiBandDistortion	distortion		distortion	Distortion	
+MV	effect	vst	MV	ambience		ambience	Ambience	
+MV2	effect	vst	MV2	ambience		ambience	Ambience	
+NaturalizeDither	effect	vst	NaturalizeDither	dithers		dithers	Dithers	
+NCSeventeen	effect	vst	NCSeventeen	saturation		saturation	Saturation	
+Neverland	effect	vst	Neverland	tone-color		tone-color	Tone Color	
+Nikola	effect	vst	Nikola	effects		effects	Effects	
+NodeDither	effect	vst	NodeDither	dithers		dithers	Dithers	
+Noise	effect	vst	Noise	noise		noise	Noise	
+NonlinearSpace	effect	vst	NonlinearSpace	reverb		reverb	Reverb	
+NotJustAnotherCD	effect	vst	NotJustAnotherCD	dithers		dithers	Dithers	
+NotJustAnotherDither	effect	vst	NotJustAnotherDither	dithers		dithers	Dithers	
+OneCornerClip	effect	vst	OneCornerClip	clipping		clipping	Clipping	
+OrbitKick	effect	vst	OrbitKick	bass		bass	Bass	
+Overheads	effect	vst	Overheads	dynamics		dynamics	Dynamics	
+Pafnuty	effect	vst	Pafnuty	filter		filter	Filter	
+Pafnuty2	effect	vst	Pafnuty2	effects		effects	Effects	
+Parametric	effect	vst	Parametric	filter		filter	Filter	
+PaulDither	effect	vst	PaulDither	dithers		dithers	Dithers	
+PaulWide	effect	vst	PaulWide	dithers		dithers	Dithers	
+PDBuss	effect	vst	PDBuss	consoles		consoles	Consoles	
+PDChannel	effect	vst	PDChannel	consoles		consoles	Consoles	
+PeaksOnly	effect	vst	PeaksOnly	utility		utility	Utility	
+Pear	effect	vst	Pear	filter		filter	Filter	
+Pear2	effect	vst	Pear2	filter		filter	Filter	
+PearEQ	effect	vst	PearEQ	filter		filter	Filter	
+PearLiteEQ	effect	vst	PearLiteEQ	filter		filter	Filter	
+PhaseNudge	effect	vst	PhaseNudge	subtlety		subtlety	Subtlety	
+PitchDelay	effect	vst	PitchDelay	ambience		ambience	Ambience	
+PitchNasty	effect	vst	PitchNasty	effects		effects	Effects	
+PlatinumSlew	effect	vst	PlatinumSlew	brightness		brightness	Brightness	
+PocketVerbs	effect	vst	PocketVerbs	reverb		reverb	Reverb	
+Pockey	effect	vst	Pockey	lo-fi		lo-fi	Lo-Fi	
+Pockey2	effect	vst	Pockey2	lo-fi		lo-fi	Lo-Fi	
+Podcast	effect	vst	Podcast	dynamics		dynamics	Dynamics	
+PodcastDeluxe	effect	vst	PodcastDeluxe	dynamics		dynamics	Dynamics	
+Point	effect	vst	Point	dynamics		dynamics	Dynamics	
+PointyDeluxe	effect	vst	PointyDeluxe	amp-sims		amp-sims	Amp Sims	
+PointyGuitar	effect	vst	PointyGuitar	amp-sims		amp-sims	Amp Sims	
+Pop	effect	vst	Pop	dynamics		dynamics	Dynamics	
+Pop2	effect	vst	Pop2	dynamics		dynamics	Dynamics	
+Pop3	effect	vst	Pop3	dynamics		dynamics	Dynamics	
+PowerSag	effect	vst	PowerSag	effects		effects	Effects	
+PowerSag2	effect	vst	PowerSag2	effects		effects	Effects	
+Precious	effect	vst	Precious	tone-color		tone-color	Tone Color	
+Preponderant	effect	vst	Preponderant	effects		effects	Effects	
+Pressure4	effect	vst	Pressure4	dynamics		dynamics	Dynamics	
+Pressure5	effect	vst	Pressure5	dynamics		dynamics	Dynamics	
+Pressure6	effect	vst	Pressure6	dynamics		dynamics	Dynamics	
+PrimeFIR	effect	vst	PrimeFIR	filter		filter	Filter	
+PunchyDeluxe	effect	vst	PunchyDeluxe	amp-sims		amp-sims	Amp Sims	
+PunchyDeluxe2	effect	vst	PunchyDeluxe2	amp-sims		amp-sims	Amp Sims	
+PurestAir	effect	vst	PurestAir	brightness		brightness	Brightness	
+PurestConsole2Buss	effect	vst	PurestConsole2Buss	consoles		consoles	Consoles	
+PurestConsole2Channel	effect	vst	PurestConsole2Channel	consoles		consoles	Consoles	
+PurestConsole3Buss	effect	vst	PurestConsole3Buss	consoles		consoles	Consoles	
+PurestConsole3Channel	effect	vst	PurestConsole3Channel	consoles		consoles	Consoles	
+PurestConsoleBuss	effect	vst	PurestConsoleBuss	consoles		consoles	Consoles	
+PurestConsoleChannel	effect	vst	PurestConsoleChannel	consoles		consoles	Consoles	
+PurestDrive	effect	vst	PurestDrive	saturation		saturation	Saturation	
+PurestDualPan	effect	vst	PurestDualPan	utility		utility	Utility	
+PurestEcho	effect	vst	PurestEcho	ambience		ambience	Ambience	
+PurestFade	effect	vst	PurestFade	utility		utility	Utility	
+PurestGain	effect	vst	PurestGain	utility		utility	Utility	
+PurestSaturation	effect	vst	PurestSaturation	saturation		saturation	Saturation	
+PurestSquish	effect	vst	PurestSquish	dynamics		dynamics	Dynamics	
+PurestWarm	effect	vst	PurestWarm	subtlety		subtlety	Subtlety	
+PurestWarm2	effect	vst	PurestWarm2	subtlety		subtlety	Subtlety	
+PurestWarm3	effect	vst	PurestWarm3	subtlety		subtlety	Subtlety	
+Pyewacket	effect	vst	Pyewacket	dynamics		dynamics	Dynamics	
+RawGlitters	effect	vst	RawGlitters	dithers		dithers	Dithers	
+RawTimbers	effect	vst	RawTimbers	dithers		dithers	Dithers	
+Recurve	effect	vst	Recurve	dynamics		dynamics	Dynamics	
+Remap	effect	vst	Remap	subtlety		subtlety	Subtlety	
+ResEQ	effect	vst	ResEQ	filter		filter	Filter	
+ResEQ2	effect	vst	ResEQ2	filter		filter	Filter	
+RetroBass	effect	vst	RetroBass	filter		filter	Filter	
+Reverb	effect	vst	Reverb	reverb		reverb	Reverb	
+Righteous4	effect	vst	Righteous4	saturation		saturation	Saturation	
+RightoMono	effect	vst	RightoMono	utility		utility	Utility	
+RingModulator	effect	vst	RingModulator	effects		effects	Effects	
+SampleDelay	effect	vst	SampleDelay	ambience		ambience	Ambience	
+Shape	effect	vst	Shape	subtlety		subtlety	Subtlety	
+ShortBuss	effect	vst	ShortBuss	effects		effects	Effects	
+SideDull	effect	vst	SideDull	stereo		stereo	Stereo	
+Sidepass	effect	vst	Sidepass	stereo		stereo	Stereo	
+Silhouette	effect	vst	Silhouette	noise		noise	Noise	
+Silken	effect	vst	Silken	filter		filter	Filter	
+Sinew	effect	vst	Sinew	brightness		brightness	Brightness	
+SingleEndedTriode	effect	vst	SingleEndedTriode	subtlety		subtlety	Subtlety	
+Slew	effect	vst	Slew	brightness		brightness	Brightness	
+Slew2	effect	vst	Slew2	brightness		brightness	Brightness	
+Slew3	effect	vst	Slew3	brightness		brightness	Brightness	
+Slew4	effect	vst	Slew4	brightness		brightness	Brightness	
+SlewOnly	effect	vst	SlewOnly	utility		utility	Utility	
+SlewSonic	effect	vst	SlewSonic	brightness		brightness	Brightness	
+Smooth	effect	vst	Smooth	brightness		brightness	Brightness	
+SmoothEQ	effect	vst	SmoothEQ	filter		filter	Filter	
+SmoothEQ2	effect	vst	SmoothEQ2	filter		filter	Filter	
+SmoothEQ3	effect	vst	SmoothEQ3	filter		filter	Filter	
+SoftClock	effect	vst	SoftClock	utility		utility	Utility	
+SoftClock2	effect	vst	SoftClock2	utility		utility	Utility	
+SoftClock3	effect	vst	SoftClock3	utility		utility	Utility	
+SoftGate	effect	vst	SoftGate	dynamics		dynamics	Dynamics	
+SpatializeDither	effect	vst	SpatializeDither	dithers		dithers	Dithers	
+Spiral	effect	vst	Spiral	saturation		saturation	Saturation	
+Spiral2	effect	vst	Spiral2	saturation		saturation	Saturation	
+SquareRoot	effect	vst	SquareRoot	saturation		saturation	Saturation	
+Srsly	effect	vst	Srsly	stereo		stereo	Stereo	
+Srsly2	effect	vst	Srsly2	stereo		stereo	Stereo	
+Srsly3	effect	vst	Srsly3	stereo		stereo	Stereo	
+StarChild	effect	vst	StarChild	ambience		ambience	Ambience	
+StarChild2	effect	vst	StarChild2	ambience		ambience	Ambience	
+StereoChorus	effect	vst	StereoChorus	ambience		ambience	Ambience	
+StereoDoubler	effect	vst	StereoDoubler	ambience		ambience	Ambience	
+StereoEnsemble	effect	vst	StereoEnsemble	ambience		ambience	Ambience	
+StereoFX	effect	vst	StereoFX	stereo		stereo	Stereo	
+Stonefire	effect	vst	Stonefire	filter		filter	Filter	
+StoneFireComp	effect	vst	StoneFireComp	dynamics		dynamics	Dynamics	
+StudioTan	effect	vst	StudioTan	dithers		dithers	Dithers	
+SubsOnly	effect	vst	SubsOnly	utility		utility	Utility	
+SubTight	effect	vst	SubTight	filter		filter	Filter	
+Surge	effect	vst	Surge	dynamics		dynamics	Dynamics	
+SurgeTide	effect	vst	SurgeTide	dynamics		dynamics	Dynamics	
+Suzan	effect	vst	Suzan	filter		filter	Filter	
+Sweeten	effect	vst	Sweeten	subtlety		subtlety	Subtlety	
+SweetWide	effect	vst	SweetWide	stereo		stereo	Stereo	
+Swell	effect	vst	Swell	dynamics		dynamics	Dynamics	
+TakeCare	effect	vst	TakeCare	effects		effects	Effects	
+Tape	effect	vst	Tape	tape		tape	Tape	
+TapeBias	effect	vst	TapeBias	lo-fi		lo-fi	Lo-Fi	
+TapeDelay	effect	vst	TapeDelay	ambience		ambience	Ambience	
+TapeDelay2	effect	vst	TapeDelay2	ambience		ambience	Ambience	
+TapeDither	effect	vst	TapeDither	dithers		dithers	Dithers	
+TapeDust	effect	vst	TapeDust	noise		noise	Noise	
+TapeFat	effect	vst	TapeFat	filter		filter	Filter	
+TapeHack	effect	vst	TapeHack	tape		tape	Tape	
+TapeHack2	effect	vst	TapeHack2	tape		tape	Tape	
+Texturize	effect	vst	Texturize	noise		noise	Noise	
+TexturizeMS	effect	vst	TexturizeMS	noise		noise	Noise	
+Thunder	effect	vst	Thunder	dynamics		dynamics	Dynamics	
+ToneSlant	effect	vst	ToneSlant	filter		filter	Filter	
+ToTape5	effect	vst	ToTape5	tape		tape	Tape	
+ToTape6	effect	vst	ToTape6	tape		tape	Tape	
+ToTape7	effect	vst	ToTape7	tape		tape	Tape	
+ToTape8	effect	vst	ToTape8	tape		tape	Tape	
+ToTape9	effect	vst	ToTape9	tape		tape	Tape	
+ToVinyl4	effect	vst	ToVinyl4	stereo		stereo	Stereo	
+TPDFDither	effect	vst	TPDFDither	dithers		dithers	Dithers	
+TPDFWide	effect	vst	TPDFWide	dithers		dithers	Dithers	
+TransDesk	effect	vst	TransDesk	subtlety		subtlety	Subtlety	
+Tremolo	effect	vst	Tremolo	effects		effects	Effects	
+TremoSquare	effect	vst	TremoSquare	effects		effects	Effects	
+Trianglizer	effect	vst	Trianglizer	effects		effects	Effects	
+TripleSpread	effect	vst	TripleSpread	ambience		ambience	Ambience	
+Tube	effect	vst	Tube	saturation		saturation	Saturation	
+Tube2	effect	vst	Tube2	saturation		saturation	Saturation	
+TubeDesk	effect	vst	TubeDesk	subtlety		subtlety	Subtlety	
+uLawDecode	effect	vst	uLawDecode	utility		utility	Utility	
+uLawEncode	effect	vst	uLawEncode	utility		utility	Utility	
+Ultralight	effect	vst	Ultralight	reverb		reverb	Reverb	
+Ultralight2	effect	vst	Ultralight2	reverb		reverb	Reverb	
+Ultrasonic	effect	vst	Ultrasonic	brightness		brightness	Brightness	
+UltrasonicLite	effect	vst	UltrasonicLite	brightness		brightness	Brightness	
+UltrasonicMed	effect	vst	UltrasonicMed	brightness		brightness	Brightness	
+UltrasonX	effect	vst	UltrasonX	brightness		brightness	Brightness	
+UnBox	effect	vst	UnBox	saturation		saturation	Saturation	
+VariMu	effect	vst	VariMu	dynamics		dynamics	Dynamics	
+Verbity	effect	vst	Verbity	reverb		reverb	Reverb	
+Verbity2	effect	vst	Verbity2	reverb		reverb	Reverb	
+VerbSevens	effect	vst	VerbSevens	reverb		reverb	Reverb	
+VerbSixes	effect	vst	VerbSixes	reverb		reverb	Reverb	
+VerbThic	effect	vst	VerbThic	reverb		reverb	Reverb	
+VerbTiny	effect	vst	VerbTiny	reverb		reverb	Reverb	
+Vibrato	effect	vst	Vibrato	lo-fi		lo-fi	Lo-Fi	
+VinylDither	effect	vst	VinylDither	dithers		dithers	Dithers	
+VoiceOfTheStarship	effect	vst	VoiceOfTheStarship	noise		noise	Noise	
+VoiceTrick	effect	vst	VoiceTrick	utility		utility	Utility	
+Weave	effect	vst	Weave	saturation		saturation	Saturation	
+Weight	effect	vst	Weight	filter		filter	Filter	
+Wolfbot	effect	vst	Wolfbot	amp-sims		amp-sims	Amp Sims	
+WoodenBox	effect	vst	WoodenBox	tone-color		tone-color	Tone Color	
+WoodenChest	effect	vst	WoodenChest	tone-color		tone-color	Tone Color	
+X2Buss	effect	vst	X2Buss	dynamics		dynamics	Dynamics	
+XBandpass	effect	vst	XBandpass	xyz-filters		xyz-filters	XYZ Filters	
+XHighpass	effect	vst	XHighpass	xyz-filters		xyz-filters	XYZ Filters	
+XLowpass	effect	vst	XLowpass	xyz-filters		xyz-filters	XYZ Filters	
+XNotch	effect	vst	XNotch	xyz-filters		xyz-filters	XYZ Filters	
+XRegion	effect	vst	XRegion	xyz-filters		xyz-filters	XYZ Filters	
+YBandpass	effect	vst	YBandpass	xyz-filters		xyz-filters	XYZ Filters	
+YHighpass	effect	vst	YHighpass	xyz-filters		xyz-filters	XYZ Filters	
+YLowpass	effect	vst	YLowpass	xyz-filters		xyz-filters	XYZ Filters	
+YNotBandpass	effect	vst	YNotBandpass	xyz-filters		xyz-filters	XYZ Filters	
+YNotch	effect	vst	YNotch	xyz-filters		xyz-filters	XYZ Filters	
+YNotHighpass	effect	vst	YNotHighpass	xyz-filters		xyz-filters	XYZ Filters	
+YNotLowpass	effect	vst	YNotLowpass	xyz-filters		xyz-filters	XYZ Filters	
+YNotNotch	effect	vst	YNotNotch	xyz-filters		xyz-filters	XYZ Filters	
+ZAcidLowpass	effect	vst	ZAcidLowpass	xyz-filters		xyz-filters	XYZ Filters	
+ZBandpass	effect	vst	ZBandpass	xyz-filters		xyz-filters	XYZ Filters	
+ZBandpass2	effect	vst	ZBandpass2	xyz-filters		xyz-filters	XYZ Filters	
+ZHighpass	effect	vst	ZHighpass	xyz-filters		xyz-filters	XYZ Filters	
+ZHighpass2	effect	vst	ZHighpass2	xyz-filters		xyz-filters	XYZ Filters	
+ZLowpass	effect	vst	ZLowpass	xyz-filters		xyz-filters	XYZ Filters	
+ZLowpass2	effect	vst	ZLowpass2	xyz-filters		xyz-filters	XYZ Filters	
+ZNotch	effect	vst	ZNotch	xyz-filters		xyz-filters	XYZ Filters	
+ZNotch2	effect	vst	ZNotch2	xyz-filters		xyz-filters	XYZ Filters	
+Zoom	effect	vst	Zoom	distortion		distortion	Distortion	
+ZOutputStage	effect	vst	ZOutputStage	distortion		distortion	Distortion	
+ZRegion	effect	vst	ZRegion	xyz-filters		xyz-filters	XYZ Filters	
+ZRegion2	effect	vst	ZRegion2	xyz-filters		xyz-filters	XYZ Filters	
